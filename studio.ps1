@@ -196,11 +196,9 @@ if ($Action -eq 'NewWorkspace') {
 }
 if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
-    if ($Action -eq 'Test') {
-        Invoke-UpmValidation -RequireLock
-        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
-        $Action = 'EditTests'
-    }
+    Invoke-UpmValidation -RequireLock
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
+    if ($Action -eq 'Test') { $Action = 'EditTests' }
     if ($Action -eq 'PrepareAll') { return }
 }
 if ($Action -eq 'EditTests') {
