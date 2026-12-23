@@ -9,11 +9,24 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = re.compile(r"https://github\.com/MatPomGit/(lib-[a-z]+)\.git\?path=/Packages/(com\.matpom\.[a-z]+)#([0-9a-f]{40})")
 VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?")
 
+REQUIRED = {"com.matpom." + name for name in
+            ("assets", "landscape", "materials", "vfx", "characters", "cinematic")}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def validate(root, require_lock=False):
     errors, warnings = [], []
     def read(name):
         try:
-            value = json.loads((root / "Packages" / name).read_text(encoding="utf-8"))
+            value = json.loads((root / "Packages" / name).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
             if not isinstance(value, dict):
                 raise ValueError("expected JSON object")
             return value
@@ -27,8 +40,8 @@ def validate(root, require_lock=False):
     if manifest.get("enableLockFile") is not True:
         errors.append("enableLockFile must be true")
     custom = {k: v for k, v in deps.items() if k.startswith("com.matpom.")}
-    if not custom:
-        errors.append("No Studio packages declared")
+    for name in sorted(REQUIRED - custom.keys()):
+        errors.append(f"{name}: required Studio package missing")
     testables = manifest.get("testables")
     if not isinstance(testables, list) or not all(isinstance(x, str) for x in testables) or set(testables) != set(custom) or len(testables) != len(custom):
         errors.append("testables must list every Studio package exactly once")
@@ -59,9 +72,33 @@ def validate(root, require_lock=False):
         if not isinstance(entry, dict) or not isinstance(entry.get("dependencies"), dict):
             errors.append(f"{name}: invalid lock entry")
             continue
-        for child in entry["dependencies"]:
-            if child not in locked:
+        depth = entry.get("depth")
+        if type(depth) is not int or depth < 0:
+            errors.append(f"{name}: invalid lock depth")
+        if not isinstance(entry.get("version"), str) or not entry["version"]:
+            errors.append(f"{name}: invalid lock version")
+        for child, requested in entry["dependencies"].items():
+            if not isinstance(requested, str) or not requested:
+                errors.append(f"{name}: invalid dependency version for {child}")
+            target = locked.get(child)
+            if not isinstance(target, dict):
                 errors.append(f"{name}: missing locked dependency {child}")
+                continue
+            child_depth = target.get("depth")
+            if type(depth) is int and type(child_depth) is int and child_depth > depth + 1:
+                errors.append(f"{name}: inconsistent depth for {child}")
+    reachable = set()
+    pending = list(deps)
+    while pending:
+        name = pending.pop()
+        if name in reachable:
+            continue
+        reachable.add(name)
+        entry = locked.get(name)
+        if isinstance(entry, dict) and isinstance(entry.get("dependencies"), dict):
+            pending.extend(entry["dependencies"])
+    for name in sorted(locked.keys() - reachable):
+        errors.append(f"{name}: unreachable lock entry")
     return errors, warnings
 
 def main():
