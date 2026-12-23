@@ -214,6 +214,18 @@ if ($Action -eq 'EditTests') {
         [int]$report.'test-run'.total -ne [int]$report.'test-run'.passed -or
         [int]$report.'test-run'.failed -ne 0 -or [int]$report.'test-run'.skipped -ne 0 -or
         [int]$report.'test-run'.inconclusive -ne 0) { throw "EditMode test report was not passing: $result" }
+    $manifest = Get-Content -LiteralPath (Join-Path $root 'Packages/manifest.json') -Raw | ConvertFrom-Json
+    $suites = @($report.SelectNodes("//test-suite[@type='Assembly']"))
+    foreach ($package in $manifest.testables) {
+        $suffix = $package.Substring('com.matpom.'.Length)
+        $title = (($suffix -split '[.-]' | ForEach-Object { $_.Substring(0,1).ToUpperInvariant() + $_.Substring(1) }) -join '')
+        $assembly = "MatPom.$title.Editor.Tests"
+        $matching = @($suites | Where-Object {
+            ($_.name -eq $assembly -or $_.name -eq "$assembly.dll" -or $_.fullname -eq $assembly) -and
+            $_.result -eq 'Passed' -and [int]$_.passed -gt 0
+        })
+        if ($matching.Count -eq 0) { throw "Missing passing EditMode assembly for $package. See $result" }
+    }
     Invoke-UpmValidation -RequireLock
     Write-Host "EditMode tests passed: $result"
     return
