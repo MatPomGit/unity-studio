@@ -15,6 +15,14 @@ class StudioTests(unittest.TestCase):
         self.assertEqual('5.1.8', manifest['com.unity.recorder'])
         self.assertRegex(manifest['com.matpom.cinematic'], r'^https://github\.com/MatPomGit/lib-cinematic\.git\?path=/Packages/com\.matpom\.cinematic#[0-9a-f]{40}$')
 
+    def test_model_intake_is_local_and_batch_callable(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        self.assertIn("'PrepareModels'", script)
+        self.assertIn("MatPom.Cinematic.Editor.ModelIntake.PrepareInbox", script)
+        ignores = (ROOT / '.gitignore').read_text().splitlines()
+        for path in ('/Assets/ModelInbox/', '/Assets/CinematicModels/'):
+            self.assertIn(path, ignores)
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()

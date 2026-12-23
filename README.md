@@ -33,3 +33,5 @@ Nagrywanie i wspólne narzędzia należą do przypiętej biblioteki [lib-cinemat
 Status: wdrożono źródła i automatyzację; kompilacja, import pakietów, czas i jakość renderu wymagają odbioru na docelowym Unity. Nie deklarujemy path tracingu ani działania akumulacji Recorder z URP. Zobacz [ROADMAP](ROADMAP.md).
 
 Po pierwszym rzeczywistym imporcie zatwierdź przez PR plik lock, metadane `.meta` oraz potrzebne wygenerowane zasoby i ustawienia projektu. Nie zapisuj cache ani gotowych nagrań.
+
+Modele 3D: umieść posiadane modele w `Assets/ModelInbox/`, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareModels`. Gotowe prefaby i raporty w `Assets/CinematicModels/`. Oba katalogi są lokalne. [Wspólny standard modeli 3D](https://github.com/MatPomGit/lib-cinematic/blob/fffa0d715c9af59f50acfea2df7256e383b07a87/docs/models.md).

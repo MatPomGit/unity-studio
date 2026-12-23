@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath
@@ -75,6 +75,10 @@ function Invoke-EditorJob([string]$method) {
     $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
     $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
     if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
+}
+if ($Action -eq 'PrepareModels') {
+    Invoke-EditorJob 'MatPom.Cinematic.Editor.ModelIntake.PrepareInbox'
+    return
 }
 if ($Action -eq 'Test') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'

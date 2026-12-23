@@ -5,3 +5,5 @@
 `lib-cinematic` jest właścicielem mechanizmu profili i nagrań. Studio jest właścicielem parametrów czterech zasobów URP i treści scen; nie duplikuje algorytmów biblioteki. Nie potrzebuje serwera, konta chmurowego ani aplikacji wykonywalnej poza Editorem. `renders/` i `outputs/` są lokalne.
 
 Generator tworzy `MaterialStudy.scenetemplate` przez SceneTemplateService. Sceny można duplikować lub tworzyć przez Scene Templates Unity. Kamera demonstracyjna ma daleką płaszczyznę 8000 m; jednostka Unity odpowiada metrowi. Własne sceny korzystają z LOD Group, wypiekanych lub wspieranych przez URP technik GI, terrain i typowych materiałów PBR. Funkcje eksperymentalne i sprzętowe wymagają oddzielnej weryfikacji. Nie narzucamy niestandardowego renderera.
+
+ModelIntake należy do lib-cinematic; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/CinematicModels. Nie duplikuje importera ani standardu.

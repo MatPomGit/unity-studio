@@ -40,3 +40,9 @@ UserSettings/
 *.unityproj
 Recordings/
 renders/
+
+# Imported third-party models and automatic intake outputs remain local.
+/Assets/ModelInbox/
+/Assets/ModelInbox.meta
+/Assets/CinematicModels/
+/Assets/CinematicModels.meta
