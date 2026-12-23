@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 using System.Linq;
 using UnityEngine.Rendering.Universal;
 using MatPom.Cinematic.Editor;
+using CinematicRenderQueue = MatPom.Cinematic.Editor.RenderQueue;
 
 namespace MatPom.Studio.Editor
 {
@@ -55,9 +56,9 @@ namespace MatPom.Studio.Editor
             }
             if (AssetDatabase.LoadAssetAtPath<SceneTemplateAsset>(TemplatePath) == null)
                 SceneTemplateService.CreateTemplateFromScene(AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath), TemplatePath);
-            if (AssetDatabase.LoadAssetAtPath<RenderQueue>(QueuePath) == null)
+            if (AssetDatabase.LoadAssetAtPath<CinematicRenderQueue>(QueuePath) == null)
             {
-                var queue = ScriptableObject.CreateInstance<RenderQueue>();
+                var queue = ScriptableObject.CreateInstance<CinematicRenderQueue>();
                 queue.profiles = profiles;
                 var demo = AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath);
                 queue.shots = new[]
@@ -263,7 +264,7 @@ namespace MatPom.Studio.Editor
                 throw new InvalidOperationException("Missing material study. Run Initialize.");
             if (AssetDatabase.LoadAssetAtPath<SceneTemplateAsset>(TemplatePath) == null)
                 throw new InvalidOperationException("Missing scene template. Run Initialize.");
-            var queue = AssetDatabase.LoadAssetAtPath<RenderQueue>(QueuePath);
+            var queue = AssetDatabase.LoadAssetAtPath<CinematicRenderQueue>(QueuePath);
             if (queue == null || queue.profiles == null || queue.shots == null || queue.shots.Length == 0)
                 throw new InvalidOperationException("Missing demo render queue. Run Initialize.");
             foreach (var packageName in new[] { "com.unity.timeline", "com.unity.cinemachine" })
