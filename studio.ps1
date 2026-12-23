@@ -7,7 +7,8 @@ param(
     [string]$LandscapePreset,
     [string]$VfxPreset,
     [string]$MaterialPreset,
-    [string]$ReferenceProject
+    [string]$ReferenceProject,
+    [ValidateRange(1,86400)][int]$EditorTimeoutSeconds = 1800
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -76,12 +77,29 @@ if ($Action -eq 'Check') {
 }
 $output = Join-Path $root 'outputs'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
+function Invoke-BoundedEditor([string]$arguments, [string]$log) {
+    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -PassThru
+    try {
+        if (-not $proc.WaitForExit($EditorTimeoutSeconds * 1000)) {
+            try {
+                if (-not $proc.HasExited) { $proc.Kill() }
+            } catch {
+                if (-not $proc.HasExited) { throw "Unity timeout; termination failed. PID $($proc.Id). See $log" }
+            }
+            if (-not $proc.WaitForExit(10000)) { throw "Unity timeout; process still active. PID $($proc.Id). See $log" }
+            throw "Unity timed out after $EditorTimeoutSeconds seconds. See $log"
+        }
+        return $proc.ExitCode
+    } finally {
+        $proc.Dispose()
+    }
+}
 function Invoke-EditorJob([string]$method, [string]$extra = '') {
     $log = Join-Path $output ($method + '-' + [Guid]::NewGuid().ToString('N') + '.log')
     $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
     if ($extra) { $arguments += " $extra" }
-    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
-    if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
+    $exitCode = Invoke-BoundedEditor $arguments $log
+    if ($exitCode -ne 0) { throw "Unity failed (exit $exitCode). See $log" }
 }
 function Get-PresetArguments([string]$path, [string]$flag) {
     if (-not $path) { return '' }
@@ -148,8 +166,8 @@ if ($Action -eq 'EditTests') {
     $result = Join-Path $output ('editmode-' + [Guid]::NewGuid().ToString('N') + '.xml')
     $log = [IO.Path]::ChangeExtension($result, '.log')
     $arguments = "-batchmode -projectPath `"$root`" -runTests -testPlatform EditMode -testResults `"$result`" -logFile `"$log`""
-    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
-    if ($proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
+    $exitCode = Invoke-BoundedEditor $arguments $log
+    if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
     [xml]$report = Get-Content -LiteralPath $result -Raw
     if ($report.'test-run'.result -ne 'Passed' -or [int]$report.'test-run'.passed -lt 1 -or
         [int]$report.'test-run'.total -ne [int]$report.'test-run'.passed -or
