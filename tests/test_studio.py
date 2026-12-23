@@ -8,7 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class StudioTests(unittest.TestCase):
     def test_editor_and_pins(self):
-        version = (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text().strip().split(': ')[1]
+        version_fields = dict(line.split(': ', 1) for line in
+                              (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text().splitlines()
+                              if line.strip())
+        version = version_fields['m_EditorVersion']
         manifest = json.loads((ROOT / 'Packages/manifest.json').read_text())['dependencies']
         self.assertRegex(version, r'^6000\.7\.\d+f\d+$')
         self.assertEqual('17.7.0', manifest['com.unity.render-pipelines.universal'])
