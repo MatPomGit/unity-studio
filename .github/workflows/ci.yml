@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-meta:
+    name: Spójność plików .meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repozytorium
+        uses: actions/checkout@v4
+
+      - name: Weryfikacja brakujących i osieroconych plików .meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          errors=0
+
+          if [ ! -d "Assets" ]; then
+            echo "Brak katalogu Assets/ — pomijam kontrolę."
+            exit 0
+          fi
+
+          # 1. Pliki i katalogi w Assets/ muszą posiadać towarzyszący plik .meta
+          while IFS= read -r -d '' entry; do
+            if [ ! -e "${entry}.meta" ]; then
+              echo "::error file=${entry}::Brakujący plik ${entry}.meta"
+              errors=1
+            fi
+          done < <(find Assets -mindepth 1 ! -name '*.meta' ! -name '.*' ! -path '*/.*' -print0)
+
+          # 2. Pliki .meta w Assets/ nie mogą być osierocone
+          while IFS= read -r -d '' meta; do
+            target="${meta%.meta}"
+            if [ ! -e "${target}" ]; then
+              echo "::error file=${meta}::Osierocony plik .meta (brak ${target})"
+              errors=1
+            fi
+          done < <(find Assets -mindepth 1 -name '*.meta' ! -path '*/.*' -print0)
+
+          exit "$errors"
+
+  unity-tests:
+    name: Testy Unity (${{ matrix.testMode }})
+    runs-on: ubuntu-latest
+    needs: check-meta
+    strategy:
+      fail-fast: false
+      matrix:
+        testMode: [editmode, playmode]
+    steps:
+      - name: Checkout repozytorium
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache katalogu Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.testMode }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.testMode }}-
+
+      - name: Uruchomienie testów Unity (${{ matrix.testMode }})
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: ${{ matrix.testMode }}
+          artifactsPath: test-results/${{ matrix.testMode }}
+          checkName: Unity Tests (${{ matrix.testMode }})
+
+      - name: Publikacja wyników testów
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.testMode }}
+          path: test-results/${{ matrix.testMode }}
