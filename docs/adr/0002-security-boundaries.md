@@ -1,23 +1,26 @@
-# ADR-0002: granice zaufania i zabezpieczenia aplikacji
+# ADR-0002: Granice zaufania i zabezpieczenia w `unity-studio`
 
-**Status:** proposed  
-**Data:** 2026-11-20  
-**Kategoria:** security, privacy, architecture
+* **Status:** Zaakceptowano
+* **Data:** 2026-12-24
+* **Kategoria:** security, privacy, architecture
 
 ## Kontekst
 
-Szablon `app-*` może być używany do aplikacji webowych, desktopowych, Android, Unity lub programów współpracujących z aparaturą. Nie ma jeszcze konkretnego transportu, modelu tożsamości ani produkcyjnego środowiska. Nie można więc zadeklarować rzeczywistych zabezpieczeń.
+`unity-studio` jest projektem Unity (`Assets/Studio`), który może przetwarzać lokalne pliki, zasoby zewnętrzne, komunikację sieciową lub sygnały z aparatury. Ogólne sformułowania z szablonu `app-*` nie określają granic właściwych dla tego repozytorium, a wskazane w nich dokumenty nie stanowią jedynego źródła prawdy.
 
-## Propozycja do rozstrzygnięcia w projekcie potomnym
+## Decyzja
 
-Każde wejście z użytkownika, pliku, sieci lub urządzenia stanowi granicę zaufania wymagającą jawnej walidacji. Dostęp do zasobów ma wykorzystywać minimalne uprawnienia, a sekrety pozostają poza kodem, repo i artefaktami. Przetwarzanie i eksport danych wrażliwych wymaga odrębnej polityki, uprawnień oraz testów. Kod z nieufnego PR jest izolowany od stałych runnerów i produkcji.
-
-**To nie jest zatwierdzona decyzja dotycząca nieistniejącej aplikacji.** Po określeniu architektury właściciel dokumentuje faktyczne granice, mechanizmy uwierzytelniania, role i wyjątki albo odrzuca propozycję.
+1. **Granice zaufania:** każde wejście zewnętrzne (pliki importowane, paczki/AssetBundles, odpowiedzi sieciowe, dane z czujników, zawartość `Issues`/`PR`) traktujemy jako niezaufane do czasu jawnej walidacji.
+2. **Sekrety i prywatność:** klucze API, poświadczenia, dane osobowe, dane zdrowotne oraz surowe logi uczestników/studentów nie mogą trafiać do repozytorium, artefaktów CI ani `site/`.
+3. **Izolacja wykonania:** kod z nieufnych forków i `PR` nie uruchamia się na stałych runnerach ani na hostach z dostępem do sekretów lub produkcji.
+4. **Minimalne uprawnienia:** workflow i skrypty zachowują najmniejsze wymagane uprawnienia (np. `contents: read` w standardowym CI).
 
 ## Alternatywy
 
-W pełni offline, lokalny backend, usługa zdalna lub architektura hybrydowa. Każda zmienia powierzchnię ataku i obowiązki dotyczące danych. Wybór wymaga realnego przypadku użycia, nie preferencji szablonu.
+* **Tryb w pełni offline** (brak sieci i telemetrii) — najmniejsza powierzchnia ataku; stosowany domyślnie, dopóki funkcja jawnie nie wymaga łączności.
+* **Integracja sieciowa / sprzętowa** — wymaga doprecyzowania transportu, autoryzacji i wyjątków w `SECURITY.md` oraz weryfikacji testem na konkretnym `HEAD SHA` przed obsługą realnych danych.
 
-## Konsekwencje i dowody
+## Konsekwencje
 
-Przed przejściem do pierwszej obsługi prawdziwych danych trzeba zaktualizować [przepływy](../architecture/data-flow.md), [model zagrożeń](../security/threat-model.md), [SECURITY.md](../../SECURITY.md) i [testy](../testing.md). Wynikiem jest decyzja zaakceptowana lub odrzucona z referencją do testów na exact SHA, a nie sam wypełniony formularz.
+* **Pozytywne:** jeden czytelny punkt odniesienia dla agentów bez mnożenia pustych plików `threat-model.md` czy `data-flow.md`.
+* **Ograniczenia:** każda nowa integracja sieciowa lub sprzętowa wymaga aktualizacji `SECURITY.md` oraz dołączenia dowodu weryfikacji w `PR`.
