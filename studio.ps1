@@ -69,6 +69,11 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     throw 'Install Git for Windows and ensure git.exe is on PATH (required by Unity Package Manager).'
 }
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
+$editorVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($UnityEditorPath).ProductVersion
+if (-not $editorVersion -or $editorVersion -notmatch ('^' + [regex]::Escape($version) + '(?:$|\s|\()')) {
+    throw "Unity version mismatch: expected $version, executable reports '$editorVersion'."
+}
+
 function Invoke-UpmValidation([switch]$RequireLock) {
     $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
     if (-not $launcher) { throw 'Python launcher py.exe is required for UPM validation.' }
