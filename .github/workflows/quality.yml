@@ -41,6 +41,8 @@ jobs:
         run: python -m pip check
       - name: Validate structure, metadata, authorship and secrets
         run: python scripts/validate_repository.py --phase scaffold
+      - name: Validate UPM dependency metadata
+        run: python scripts/validate_upm.py
       - name: Report roadmap maturity
         run: python scripts/roadmap_progress.py
       - name: Validate public Pages content and boundary
