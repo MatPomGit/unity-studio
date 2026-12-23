@@ -30,14 +30,57 @@ namespace MatPom.Studio.Editor
         {
             public int schema = 1;
             public string packageFingerprint, createdUtc, scene, landscape, materials, effects;
-            public string prop, character, gesture, previewQueue, filmQueue;
+            public string prop, character, gesture, previewQueue, filmQueue, referencePalette;
         }
 
         static string Fingerprint()
         {
             const string lockfile = "Packages/packages-lock.json";
-            return Hash128.Compute("studio-workspace-recipe-2|" + File.ReadAllText("Packages/manifest.json") +
-                "|" + (File.Exists(lockfile) ? File.ReadAllText(lockfile) : "")).ToString();
+            string reference = ReferencePalette();
+            string visualHash = string.Join("|", ReferenceNames.Select(name => {
+                string path = reference + "/" + name + ".mat";
+                return !string.IsNullOrEmpty(reference) && AssetDatabase.LoadAssetAtPath<Material>(path)
+                    ? AssetDatabase.GetAssetDependencyHash(path).ToString() : "";
+            }));
+            return Hash128.Compute("studio-workspace-recipe-3|" + File.ReadAllText("Packages/manifest.json") +
+                "|" + (File.Exists(lockfile) ? File.ReadAllText(lockfile) : "") + "|" + reference + "|" + visualHash).ToString();
+        }
+
+        static readonly string[] ReferenceNames = { "M_Ground", "M_Road", "M_TreeLeaves", "M_TreeTrunk", "M_TreePine" };
+
+        static bool CompleteReference(string folder)
+        {
+            string marker = Path.Combine(folder, "report.txt");
+            try
+            {
+                if (!File.Exists(marker) || new FileInfo(marker).Length > 65536) return false;
+                string last = File.ReadLines(marker).LastOrDefault();
+                if (last == null || !last.StartsWith("COMPLETE: ", StringComparison.Ordinal) ||
+                    !int.TryParse(last.Substring(10), out int count) || count <= 0 || count > ReferenceNames.Length)
+                    return false;
+                string relative = "Assets/GeneratedMaterials/" + Path.GetFileName(folder);
+                int actual = ReferenceNames.Count(name =>
+                    AssetDatabase.LoadAssetAtPath<Material>(relative + "/" + name + ".mat") &&
+                    AssetDatabase.LoadAssetAtPath<MaterialPreset>(relative + "/" + name + ".asset"));
+                return actual == count && (Path.GetFileName(folder) != "Reference-Default" || count == ReferenceNames.Length);
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        // Only completed, locally generated neutral material palettes are eligible.
+        public static string ReferencePalette()
+        {
+            const string root = "Assets/GeneratedMaterials";
+            if (!Directory.Exists(root)) return "";
+            foreach (var path in Directory.GetDirectories(root, "Reference-*")
+                .Where(CompleteReference)
+                .OrderBy(folder => Path.GetFileName(folder) == "Reference-Default")
+                .ThenByDescending(folder => File.GetLastWriteTimeUtc(Path.Combine(folder, "report.txt"))))
+            {
+                return root + "/" + Path.GetFileName(path);
+            }
+            return "";
         }
 
         static void EnsureIdle()
@@ -119,6 +162,7 @@ namespace MatPom.Studio.Editor
             EnsureIdle();
             StudioBootstrap.Initialize();
             StudioBootstrap.Verify();
+            if (string.IsNullOrEmpty(ReferencePalette())) ReferencePaletteIntake.GenerateDefault();
             var existing = fresh ? null : Existing();
             if (existing != null) return existing;
 
@@ -131,6 +175,7 @@ namespace MatPom.Studio.Editor
             string folder = Root + "/" + id;
             var workspace = new Workspace {
                 packageFingerprint = Fingerprint(), createdUtc = DateTime.UtcNow.ToString("o"),
+                referencePalette = ReferencePalette(),
                 landscape = LandscapeBuilder.GenerateDemo(),
                 materials = MaterialBuilder.GenerateDemo(),
                 effects = VfxBuilder.GenerateDemo(),
@@ -169,6 +214,44 @@ namespace MatPom.Studio.Editor
             return obj;
         }
 
+        static void ApplyReferencePalette(string palette, Scene scene, Terrain[] terrain, string folder)
+        {
+            if (string.IsNullOrEmpty(palette)) return;
+            Material Get(string name) => AssetDatabase.LoadAssetAtPath<Material>(palette + "/" + name + ".mat");
+            var ground = Get("M_Ground");
+            var baseMap = ground ? ground.GetTexture("_BaseMap") as Texture2D : null;
+            bool localMap = baseMap && AssetDatabase.GetAssetPath(baseMap).StartsWith(palette + "/", StringComparison.Ordinal);
+            // Preserve the procedural meadow texture if only a reference color is available.
+            if (ground && ground.HasProperty("_BaseColor"))
+            {
+                for (int i = 0; i < terrain.Length; i++)
+                {
+                    var data = terrain[i].terrainData;
+                    var layers = data.terrainLayers;
+                    if (layers.Length == 0 || !layers[0]) continue;
+                    var copy = UnityEngine.Object.Instantiate(layers[0]);
+                    if (localMap) copy.diffuseTexture = baseMap;
+                    Color tint = ground.GetColor("_BaseColor");
+                    copy.diffuseRemapMin = Vector4.zero;
+                    copy.diffuseRemapMax = new Vector4(tint.r, tint.g, tint.b, 1f);
+                    copy.metallic = ground.GetFloat("_Metallic");
+                    copy.smoothness = ground.GetFloat("_Smoothness");
+                    AssetDatabase.CreateAsset(copy, folder + $"/StudyMeadow-{i:00}.terrainlayer");
+                    layers[0] = copy;
+                    data.terrainLayers = layers;
+                }
+            }
+            foreach (var renderer in SceneComponents<MeshRenderer>(scene))
+            {
+                var material = renderer.name == "Decorative Path" ? Get("M_Road") :
+                    renderer.name == "Trunk" ? Get("M_TreeTrunk") :
+                    renderer.name == "Canopy" ? Get("M_TreeLeaves") : null;
+                if (!material) continue;
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => material).ToArray();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+        }
+
         static void ApplyMaterial(GameObject obj, Material material)
         {
             foreach (var renderer in obj.GetComponentsInChildren<Renderer>(true))
@@ -202,6 +285,7 @@ namespace MatPom.Studio.Editor
                 }
                 for (int i = 0; i < terrain.Length; i++)
                     terrain[i].SetNeighbors(neighbors[i][0], neighbors[i][1], neighbors[i][2], neighbors[i][3]);
+                ApplyReferencePalette(workspace.referencePalette, scene, terrain, folder);
                 var tile = terrain[0];
                 var center = tile.GetPosition() + tile.terrainData.size * 0.5f;
                 float high = Ground(tile, center.x, center.z);

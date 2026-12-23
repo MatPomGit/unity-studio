@@ -10,7 +10,7 @@ evidence_status: not_run
 device_validation_status: not_applicable
 pages_status: not_configured
 release_status: not_released
-source_version: 0.2.0
+source_version: 0.3.0
 next_action: prepare_integrated_workspace_and_verify_unity_capture
 blockers:
   - unity_editor_and_gpu_not_verified

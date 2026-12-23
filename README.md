@@ -1,4 +1,4 @@
-# Unity Studio 0.2.0
+# Unity Studio 0.3.0
 
 Szablon studia do przygotowywania animacji, zdjęć i filmów w Unity 6.7 LTS. URP, metry, liniowa przestrzeń barw, prosty interfejs edytora. Nie jest grą ani systemem symulacji.
 
@@ -47,3 +47,9 @@ Materiały (lib-materials): `powershell -NoProfile -File .\studio.ps1 -Action Ge
 ## Gotowy workspace
 
 Panelem `Tools > Studio > Workspace` otwórz GardenStudy lub wybierz osobną scenę krajobrazu, paletę, efekty, prefab obiektu i manekina. Zestaw tworzy własne dane terenu (sculpt nie zmienia sceny przykładowej), dekoracje i przygotowaną animację 2,4 s. `PreviewQueue.asset` (12 klatek 640×360) służy do szybkiego odbioru, `FilmQueue.asset` zawiera film 4K i zdjęcie; wybierz ją w `Tools > Cinematic > Studio`. `RenderPreview` uruchamia lekką kolejkę w interaktywnym Editorze, `RenderFilm` jawnie uruchamia 4K. Samo otwarcie lub przygotowanie nie renderuje automatycznie. Workspace pozostaje lokalny w Assets/GeneratedStudio. Tworząc własne sceny, korzystaj z jego prefabów i materiałów; jeśli chcesz edytować wspólny materiał, użyj kopii. Demonstracja ma stylizowane, oryginalne zasoby; nie jest dowodem fotorealizmu.
+
+## Neutralna paleta i import z lokalnego projektu
+
+Domyślny GardenStudy korzysta z pięciu neutralnych ustawień referencyjnych barwy, metaliczności i gładkości. Import własnych tekstur zastępuje dostępną paletę domyślną.
+
+`studio.ps1 -Action ImportVisuals -ReferenceProject "C:\ścieżka\do\projektu"` odczytuje wybrane neutralne ustawienia materiałów oraz kopiuje i optymalizuje wybrane tekstury wyłącznie lokalnie. Oryginały nie są zmieniane, nie pobieramy danych z sieci. Po imporcie powstaje nowy workspace, który używa dostępnych materiałów terenu i dekoracji; poprzednie wersje pozostają nienaruszone. Brak plików lub wskaźnik Git LFS nie daje materiału do użycia. Używaj tylko zasobów z prawami do wykorzystania.

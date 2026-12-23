@@ -68,3 +68,7 @@ renders/
 # Generated integrated art workspaces are local, not source.
 /Assets/GeneratedStudio/
 /Assets/GeneratedStudio.meta
+
+# Imported reference visuals remain local; never distribute third-party source files.
+/Assets/GeneratedMaterials/Reference-*/
+/Assets/GeneratedMaterials/Reference-*.meta

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wersja rozwojowa 0.3.0: pięć neutralnych ustawień referencyjnych i lokalna adaptacja tekstur, automatyczny dobór palety do nowego workspace.
+
 - Wersja rozwojowa 0.2.0: wspólny generator workspace, przykładowa scena GardenStudy, paleta, prefab dekoracyjny, manekin z klipem, krajobraz, efekty i kolejki podgląd/film/zdjęcie.
 - Stabilne GUID źródeł C# i wspólny panel Workspace; zachowane lokalne wyniki bez nadpisywania.
 

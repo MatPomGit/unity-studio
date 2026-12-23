@@ -20,6 +20,7 @@ namespace MatPom.Studio.Editor
             if (workspace == null) { EditorGUILayout.HelpBox("Prepare a workspace first.", MessageType.Info); return; }
             Button("Landscape scene", workspace.landscape);
             Button("Material palette", workspace.materials);
+            if (!string.IsNullOrEmpty(workspace.referencePalette)) Button("Local reference palette", workspace.referencePalette);
             Button("Visual effects showcase", workspace.effects);
             Button("Example prop", workspace.prop);
             Button("Example character", workspace.character);

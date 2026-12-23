@@ -7,7 +7,7 @@
     "com.matpom.landscape": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#b0beb5163ee9f2c32c09f748b239a09a077d9113",
     "com.matpom.vfx": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#825e928a3b0fb8d4b04d0bbbdfc76d5b26c796f5",
     "com.matpom.characters": "https://github.com/MatPomGit/lib-characters.git?path=/Packages/com.matpom.characters#0358fad07d61aa9bbec6114eed905dc1e1b87837",
-    "com.matpom.materials": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#ee6c9b2c761abfa45ed185c219d2926f1a9f6a1d"
+    "com.matpom.materials": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#e86e683e1451d730501dc63ebd225abb0e54ab0c"
   },
   "enableLockFile": true,
   "testables": [
