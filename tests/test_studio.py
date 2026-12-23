@@ -16,8 +16,9 @@ class StudioTests(unittest.TestCase):
         self.assertRegex(manifest['com.matpom.cinematic'], r'^https://github\.com/MatPomGit/lib-cinematic\.git\?path=/Packages/com\.matpom\.cinematic#[0-9a-f]{40}$')
 
         self.assertRegex(manifest['com.matpom.assets'], r'^https://github\.com/MatPomGit/lib-assets\.git\?path=/Packages/com\.matpom\.assets#[0-9a-f]{40}$')
+        self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landskape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
         self.assertCountEqual(json.loads((ROOT / 'Packages/manifest.json').read_text())['testables'],
-                              ['com.matpom.cinematic', 'com.matpom.assets'])
+                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape'])
 
     def test_model_intake_is_local_and_batch_callable(self):
         script = (ROOT / 'studio.ps1').read_text()
@@ -26,6 +27,13 @@ class StudioTests(unittest.TestCase):
         ignores = (ROOT / '.gitignore').read_text().splitlines()
         for path in ('/Assets/ModelInbox/', '/Assets/PreparedModels/'):
             self.assertIn(path, ignores)
+
+    def test_landscape_batch_action_is_local(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        self.assertIn("'GenerateLandscape'", script)
+        self.assertIn('MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine', script)
+        self.assertIn('-landscapePreset', script)
+        self.assertIn('/Assets/GeneratedLandscapes/', (ROOT / '.gitignore').read_text())
 
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()

@@ -46,3 +46,7 @@ renders/
 /Assets/ModelInbox.meta
 /Assets/PreparedModels/
 /Assets/PreparedModels.meta
+
+# Generated landscape scenes remain local until reviewed and curated.
+/Assets/GeneratedLandscapes/
+/Assets/GeneratedLandscapes.meta

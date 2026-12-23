@@ -8,6 +8,8 @@
 
 - Automatyczna adaptacja modeli z lib-assets przez PrepareModels, lokalne katalogi importu i wyników.
 
+- Generator fikcyjnych krajobrazów z lib-landskape i akcja GenerateLandscape.
+
 ## 0.1.0
 
 Początkowa struktura projektu.

@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','GenerateLandscape','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
-    [string]$FFmpegPath
+    [string]$FFmpegPath,
+    [string]$LandscapePreset
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -70,11 +71,26 @@ if ($Action -eq 'Check') {
 }
 $output = Join-Path $root 'outputs'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
-function Invoke-EditorJob([string]$method) {
+function Invoke-EditorJob([string]$method, [string]$extra = '') {
     $log = Join-Path $output "$($method.Split('.')[-1]).log"
     $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
+    if ($extra) { $arguments += " $extra" }
     $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
     if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
+}
+if ($Action -eq 'GenerateLandscape') {
+    $extra = ''
+    if ($LandscapePreset) {
+        $preset = $LandscapePreset.Replace('\', '/')
+        if ($preset -notmatch '^Assets/[A-Za-z0-9_./ -]+[.]asset$' -or ($preset.Split('/') -contains '..') -or
+            -not (Test-Path -LiteralPath (Join-Path $root $preset) -PathType Leaf)) {
+            throw 'LandscapePreset must be an existing project-relative Assets/...asset path.'
+        }
+        $extra = '-landscapePreset "' + $preset + '"'
+    }
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+    Invoke-EditorJob 'MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine' $extra
+    return
 }
 if ($Action -eq 'PrepareModels') {
     Invoke-EditorJob 'MatPom.Assets.Editor.ModelIntake.PrepareInbox'
