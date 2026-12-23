@@ -35,3 +35,5 @@ Materiały: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateMaterials
 5. Odbiór lokalny: `studio.ps1 -Action Test` (preflight i EditMode) lub powtórzenie samych testów przez `-Action EditTests`; rzeczywisty render ocenić osobno. Zobacz logi w outputs. `NewWorkspace` zachowuje poprzednie wersje.
 
 Nie usuwa się istniejących wygenerowanych scen. Po błędzie częściowy katalog pozostaje do wglądu; kolejne przygotowanie tworzy nowy, jeśli nie ma kompletnego zestawu. Pakiety Timeline i Cinemachine są częścią dystrybucji 6.7; jeśli ich nie włączono, użyj Package Manager.
+
+Paleta pięciu neutralnych materiałów domyślnych powstaje automatycznie. Import neutralnych materiałów: przygotuj lokalny projekt źródłowy z rzeczywistymi plikami tekstur (nie wskaźnikami Git LFS), uruchom `studio.ps1 -Action ImportVisuals -ReferenceProject "C:\ścieżka\do\projektu"`. Odbierz report.txt w nowym katalogu Reference-*, a następnie otwórz studio. Nowy workspace uwzględnia paletę, jeśli kompletna; wcześniejsze sceny i pliki źródłowe pozostają nienaruszone. Importowane obrazy pozostają lokalne; publikuj wyłącznie własne lub odpowiednio licencjonowane zasoby.

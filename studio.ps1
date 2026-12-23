@@ -1,12 +1,13 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
     [string]$LandscapePreset,
     [string]$VfxPreset,
-    [string]$MaterialPreset
+    [string]$MaterialPreset,
+    [string]$ReferenceProject
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -107,6 +108,20 @@ if ($Action -eq 'GenerateMaterials') {
     $extra = Get-PresetArguments $MaterialPreset '-materialPreset'
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
     Invoke-EditorJob 'MatPom.Materials.Editor.MaterialBuilder.GenerateFromCommandLine' $extra
+    return
+}
+if ($Action -eq 'ImportVisuals') {
+    if (-not $ReferenceProject) { throw 'Supply -ReferenceProject with a hydrated local Unity project directory.' }
+    $source = (Resolve-Path -LiteralPath $ReferenceProject).Path
+    if (-not (Test-Path -LiteralPath (Join-Path $source 'Assets') -PathType Container) -or
+        [IO.Path]::GetFullPath($source).TrimEnd([IO.Path]::DirectorySeparatorChar).Equals(
+        [IO.Path]::GetFullPath($root).TrimEnd([IO.Path]::DirectorySeparatorChar), [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'ReferenceProject must be a different local Unity project with an Assets folder.'
+    }
+    if ($source.Contains('"')) { throw 'Invalid source directory.' }
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+    Invoke-EditorJob 'MatPom.Materials.Editor.ReferencePaletteIntake.ImportFromCommandLine' ('-referenceProject "' + $source + '"')
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
     return
 }
 if ($Action -eq 'PrepareCharacters') {

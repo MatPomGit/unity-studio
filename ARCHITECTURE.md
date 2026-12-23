@@ -17,3 +17,5 @@ Lib-characters kwalifikuje humanoidalne Avatary i klipy; oddzielnie od ogólnego
 Lib-materials odpowiada za wspólne dekoracyjne materiały URP Lit, nie za parametry fizyczne. Studio uruchamia akcję GenerateMaterials i korzysta z przygotowanej palety.
 
 StudioWorkspace integruje sześć publicznych API przez BuildScene i BuildQueues. Każda biblioteka jest właścicielem swoich zasobów, Workspace kopiuje wyłącznie scenę i TerrainData do odrębnego lokalnego katalogu (wspólne materiały pozostają referencjami). Manifest workspace.json zapisany po preflight; kolejne uruchomienie wykorzystuje istniejący komplet dla tej samej konfiguracji pakietów.
+
+ImportVisuals korzysta z lib-materials, który odbiera wybrane neutralne materiały z lokalnego źródła. Workspace preferuje ukończoną paletę importowaną, a przy jej braku generuje domyślną paletę pięciu ustawień. Fingerprint obejmuje wybraną paletę; jej materiały ścieżki, drzew i parametry terenu stosuje do kopii sceny. Nie modyfikuje źródeł.

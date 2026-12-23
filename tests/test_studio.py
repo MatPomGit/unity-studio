@@ -78,6 +78,20 @@ class StudioTests(unittest.TestCase):
         self.assertIn('ConfirmSavedScenes()', code)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text().splitlines())
 
+    def test_reference_visuals_are_local_and_opt_in(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        self.assertIn("'ImportVisuals'", script)
+        self.assertIn('MatPom.Materials.Editor.ReferencePaletteIntake.ImportFromCommandLine', script)
+        self.assertIn('$ReferenceProject', script)
+        self.assertIn('ApplyReferencePalette', code)
+        self.assertIn('ReferencePaletteIntake.GenerateDefault()', code)
+        self.assertIn('CompleteReference', code)
+        self.assertIn('COMPLETE: ', code)
+        self.assertIn('Reference-Default', code)
+        self.assertIn('report.txt', code)
+        self.assertIn('/Assets/GeneratedMaterials/Reference-*/', (ROOT / '.gitignore').read_text().splitlines())
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
