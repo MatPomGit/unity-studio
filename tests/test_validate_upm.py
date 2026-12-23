@@ -26,12 +26,22 @@ class UpmValidationTests(unittest.TestCase):
             "enableLockFile": True,
             "testables": [self.name],
         }
+        self.catalog = {"schema_version": 1, "libraries": {}}
+        for suffix in ("assets", "landscape", "materials", "vfx", "characters", "cinematic"):
+            name = "com.matpom." + suffix
+            repo = "lib-landskape" if suffix == "landscape" else "lib-" + suffix
+            self.catalog["libraries"][name] = {"repository": repo, "required": True}
+            self.manifest["dependencies"][name] = (
+                f"https://github.com/MatPomGit/{repo}.git?path=/Packages/{name}#{self.sha}")
+        self.manifest["testables"] = list(self.catalog["libraries"])
+        self.write("studio-libraries.json", self.catalog)
         self.lock = {"dependencies": {
             name: {"version": version, "depth": 0, "source": "registry",
                    "dependencies": {}}
             for name, version in self.manifest["dependencies"].items()
         }}
-        self.lock["dependencies"][self.name].update(source="git", hash=self.sha)
+        for name in self.catalog["libraries"]:
+            self.lock["dependencies"][name].update(source="git", hash=self.sha)
         self.write("manifest.json", self.manifest)
 
     def write(self, name, value):
@@ -84,6 +94,44 @@ class UpmValidationTests(unittest.TestCase):
         self.manifest["enableLockFile"] = False
         self.write("manifest.json", self.manifest)
         self.assertTrue(validate(self.root)[0])
+
+    def test_missing_required_library(self):
+        del self.manifest["dependencies"][self.name]
+        self.manifest["testables"].remove(self.name)
+        self.write("manifest.json", self.manifest)
+        self.assertTrue(validate(self.root)[0])
+
+    def test_duplicate_json_key(self):
+        (self.root / "Packages" / "manifest.json").write_text(
+            '{"dependencies": {}, "dependencies": {}}', encoding="utf-8")
+        self.assertTrue(any("duplicate JSON key" in e for e in validate(self.root)[0]))
+
+    def test_invalid_depth(self):
+        self.lock["dependencies"][self.name]["depth"] = -1
+        self.write("packages-lock.json", self.lock)
+        self.assertTrue(validate(self.root)[0])
+
+    def test_unreachable_lock_entry(self):
+        self.lock["dependencies"]["orphan"] = {
+            "version": "1.0.0", "depth": 1, "dependencies": {}}
+        self.write("packages-lock.json", self.lock)
+        self.assertTrue(any("unreachable" in e for e in validate(self.root)[0]))
+
+    def test_optional_future_library(self):
+        name = "com.matpom.future-tools"
+        self.catalog["libraries"][name] = {"repository": "lib-future-tools", "required": False}
+        self.write("studio-libraries.json", self.catalog)
+        self.assertFalse(validate(self.root)[0])
+        self.manifest["dependencies"][name] = (
+            f"https://github.com/MatPomGit/lib-future-tools.git?path=/Packages/{name}#{self.sha}")
+        self.manifest["testables"].append(name)
+        self.write("manifest.json", self.manifest)
+        self.assertFalse(validate(self.root)[0])
+
+    def test_unregistered_library(self):
+        del self.catalog["libraries"][self.name]
+        self.write("studio-libraries.json", self.catalog)
+        self.assertTrue(any("unregistered" in e for e in validate(self.root)[0]))
 
 
 if __name__ == "__main__":
