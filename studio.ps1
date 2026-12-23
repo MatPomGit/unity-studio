@@ -69,6 +69,16 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     throw 'Install Git for Windows and ensure git.exe is on PATH (required by Unity Package Manager).'
 }
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
+function Invoke-UpmValidation([switch]$RequireLock) {
+    $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
+    if (-not $launcher) { throw 'Python launcher py.exe is required for UPM validation.' }
+    $validator = Join-Path $root 'scripts/validate_upm.py'
+    $validatorArgs = @($validator, '--root', $root)
+    if ($RequireLock) { $validatorArgs += '--require-lock' }
+    & $launcher.Source @validatorArgs
+    if ($LASTEXITCODE -ne 0) { throw 'UPM validation failed. See JSON diagnostics above.' }
+}
+Invoke-UpmValidation
 if ($Action -eq 'Check') {
     Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
     if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) { Write-Host 'FFmpeg: available' }
@@ -157,6 +167,7 @@ if ($Action -eq 'NewWorkspace') {
 if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
     if ($Action -eq 'Test') {
+        Invoke-UpmValidation -RequireLock
         Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
         $Action = 'EditTests'
     }
@@ -173,6 +184,7 @@ if ($Action -eq 'EditTests') {
         [int]$report.'test-run'.total -ne [int]$report.'test-run'.passed -or
         [int]$report.'test-run'.failed -ne 0 -or [int]$report.'test-run'.skipped -ne 0 -or
         [int]$report.'test-run'.inconclusive -ne 0) { throw "EditMode test report was not passing: $result" }
+    Invoke-UpmValidation -RequireLock
     Write-Host "EditMode tests passed: $result"
     return
 }
