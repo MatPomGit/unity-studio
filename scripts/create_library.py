@@ -107,8 +107,14 @@ def generate(slug, destination, description, studio=ROOT, template=None):
                     raise ValueError("Unexpected project state template: " + old)
                 state = state.replace(old, new)
             write(state_path, state)
+            readme = (template / "README.md").read_text(encoding="utf-8")
+            write(staging / "README.md", readme.replace("REPLACE_LIB_TITLE", "MatPom " + title))
+            mkdocs = (template / "mkdocs.yml").read_text(encoding="utf-8")
+            write(staging / "mkdocs.yml", mkdocs.replace('site_name: "Biblioteka"',
+                                                        "site_name: " + json.dumps("MatPom " + title)))
+            # Keep security contact and release evidence unconfigured until verified.
             # Preserve the canonical roadmap and repository policies.
-            for relative in (".gitignore", "ROADMAP.md", "TEMPLATE_SETUP.md"):
+            for relative in (".gitignore", "ROADMAP.md", "TEMPLATE_SETUP.md", "ARCHITECTURE.md", "CHANGELOG.md"):
                 source = template / relative
                 if source.is_file():
                     shutil.copyfile(source, staging / relative)
