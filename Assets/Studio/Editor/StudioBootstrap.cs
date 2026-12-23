@@ -5,6 +5,8 @@ using UnityEditor.SceneTemplate;
 using UnityEngine.Playables;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using System.Linq;
 using UnityEngine.Rendering.Universal;
 using MatPom.Cinematic.Editor;
 
@@ -115,18 +117,22 @@ namespace MatPom.Studio.Editor
 
         private static void CreateCameraShot(Camera camera)
         {
-            var pivot = new GameObject("Camera orbit");
-            pivot.transform.position = new Vector3(0f, 1f, 0f);
+            var rig = new GameObject("Camera shot");
+            var pivot = new GameObject("Orbit");
+            pivot.transform.SetParent(rig.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 1f, 0f);
             camera.transform.SetParent(pivot.transform, true);
-            var animator = pivot.AddComponent<Animator>();
+            var animator = rig.AddComponent<Animator>();
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var clipPath = Animations + "/CameraOrbit.anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
             if (clip == null)
             {
                 clip = new AnimationClip { frameRate = 30f };
-                string[] properties = { "localRotation.x", "localRotation.y", "localRotation.z", "localRotation.w" };
+                string[] properties = { "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
                 var curves = new AnimationCurve[4];
+                var bindings = new EditorCurveBinding[4];
                 for (int component = 0; component < curves.Length; component++)
                 {
                     var keys = new Keyframe[13];
@@ -137,8 +143,9 @@ namespace MatPom.Studio.Editor
                         keys[point] = new Keyframe(10f * point / (keys.Length - 1), rotation[component]);
                     }
                     curves[component] = new AnimationCurve(keys);
-                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), properties[component]), curves[component]);
+                    bindings[component] = EditorCurveBinding.FloatCurve("Orbit", typeof(Transform), properties[component]);
                 }
+                AnimationUtility.SetEditorCurves(clip, bindings, curves);
                 clip.EnsureQuaternionContinuity();
                 AssetDatabase.CreateAsset(clip, clipPath);
             }
@@ -150,7 +157,7 @@ namespace MatPom.Studio.Editor
                 shot.clip = clip;
                 AssetDatabase.CreateAsset(shot, shotPath);
             }
-            var director = pivot.AddComponent<PlayableDirector>();
+            var director = rig.AddComponent<PlayableDirector>();
             director.playOnAwake = false;
             director.extrapolationMode = DirectorWrapMode.Hold;
             director.playableAsset = shot;
@@ -226,6 +233,26 @@ namespace MatPom.Studio.Editor
         [MenuItem("Tools/Studio/Photo Renderer Settings")]
         public static void OpenPhotoRenderer() => Selection.activeObject = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Settings + "/PhotoRenderer.asset");
 
+        private static void VerifyDemoScene()
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Animations + "/CameraOrbit.anim");
+            if (clip == null || clip.length < 9.99f || AnimationUtility.GetCurveBindings(clip).Length < 4)
+                throw new InvalidOperationException("Missing or incomplete authored animation clip.");
+            var scene = SceneManager.GetSceneByPath(DemoPath);
+            bool opened = !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(DemoPath, OpenSceneMode.Additive);
+            try
+            {
+                var roots = scene.GetRootGameObjects();
+                var directors = roots.SelectMany(root => root.GetComponentsInChildren<PlayableDirector>(true)).ToArray();
+                var cameras = roots.SelectMany(root => root.GetComponentsInChildren<Camera>(true)).ToArray();
+                if (directors.Length != 1 || directors[0].playOnAwake || directors[0].playableAsset == null ||
+                    cameras.Count(camera => camera.CompareTag("MainCamera") && camera.enabled) != 1)
+                    throw new InvalidOperationException("Demo must have one MainCamera and one prepared director with Play On Awake disabled.");
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+        }
+
         [MenuItem("Tools/Studio/Verify")]
         public static void Verify()
         {
@@ -244,7 +271,8 @@ namespace MatPom.Studio.Editor
                 bool installed = Array.Exists(UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages(), package => package.name == packageName);
                 if (!installed) Debug.LogWarning(packageName + " is not registered. Enable the core package in Package Manager before using it.");
             }
-            Debug.Log("Studio initialization verification: PASS (asset presence only)");
+            VerifyDemoScene();
+            Debug.Log("Studio initialization verification: PASS (generated asset and scene structure only)");
         }
     }
 }

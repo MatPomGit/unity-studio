@@ -23,6 +23,11 @@ class StudioTests(unittest.TestCase):
             self.assertIn('public static void ' + name + '()', code)
         self.assertIn('ExitCode', script)
         self.assertIn('AssetDatabase.LoadAssetAtPath', code)
+        self.assertIn('SceneTemplateService.CreateTemplateFromScene', code)
+        self.assertIn('m_LocalRotation.x', code)
+        self.assertIn('AnimationUtility.SetEditorCurves', code)
+        self.assertIn('director.playOnAwake = false', code)
+        self.assertIn('-runTests -testPlatform EditMode', script)
         self.assertIn('outputs/', (ROOT / '.gitignore').read_text())
 
 if __name__ == '__main__':
