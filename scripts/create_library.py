@@ -58,6 +58,14 @@ def generate(slug, destination, description, studio=ROOT):
         write(staging / "README.md", "# MatPom " + title + "\n\n" +
               "Lokalny szkielet biblioteki UPM. Przed publikacją wykonaj import Unity, "
               "uzupełnij dokumentację i zatwierdź pliki .meta.\n")
+        write(staging / ".gitignore", "Library/\nTemp/\nObj/\nLogs/\nUserSettings/\nBuild/\n[Bb]uilds/\n*.csproj\n*.sln\n__pycache__/\n")
+        write(staging / "CHANGELOG.md", "# Changelog\n\n## 0.1.0\n\n- Initial UPM scaffold.\n")
+        write(staging / "ROADMAP.md", "# Roadmap\n\n- [ ] E0: Kontrakt i zakres biblioteki\n- [ ] E1: Implementacja\n- [ ] E2: Testy Unity i integracja\n- [ ] E3: Odbiór i wydanie\n")
+        write(staging / "ARCHITECTURE.md", "# Architektura\n\nRuntime: kod niezależny od UnityEditor.\n\nEditor: narzędzia edytora.\n\nTests/Editor: testy EditMode.\n")
+        write(staging / "TEMPLATE_SETUP.md", "# Przygotowanie repozytorium\n\n"
+              "Szkielet lokalny nie jest pełnym repozytorium zgodnym ze standardem MatPomGit. "
+              "Przed publikacją zastosuj aktualny wspólny standard konfiguracji, CI, polityk "
+              "i dokumentacji; nie kopiuj metadanych innego komponentu bez adaptacji.\n")
         shutil.copyfile(studio / "LICENSE", staging / "LICENSE")
         shutil.copyfile(studio / "LICENSE", package / "LICENSE.md")
         if target.exists() or target.is_symlink():
