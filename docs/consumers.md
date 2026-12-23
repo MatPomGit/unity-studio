@@ -1,3 +1,3 @@
 # Odbiorcy
 
-Twórcy animacji i wizualizacji. Studio instaluje lib-cinematic przez konkretny commit, nie kopiuje implementacji. Kolejne projekty mogą korzystać bezpośrednio z biblioteki.
+Twórcy animacji i wizualizacji. Studio instaluje lib-cinematic i lib-assets przez konkretne commity, nie kopiuje implementacji. Kolejne projekty mogą korzystać bezpośrednio z biblioteki.

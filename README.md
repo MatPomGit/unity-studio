@@ -11,7 +11,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Check
 powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode biblioteki i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
+`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode obu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
 ## Praca w studio
 
@@ -28,10 +28,10 @@ W `Tools > Studio` można przygotować zasoby i otworzyć demonstrację. W `Tool
 
 Scena zawiera zapisany klip animacji kamery na 10 s, przydzielony do PlayableDirector; nie uruchamia się sam podczas rozgrzewania. Szablon `MaterialStudy.scenetemplate` jest gotowy do powielania. Wspólna korekcja obrazu: ACES i delikatny bloom.
 
-Nagrywanie i wspólne narzędzia należą do przypiętej biblioteki [lib-cinematic](https://github.com/MatPomGit/lib-cinematic). Unity Recorder umożliwia przechwytywanie ze stałą częstotliwością klatek niezależnie od wydajności podglądu. Kolejne sceny nie wymagają kopiowania kodu.
+Nagrywanie i narzędzia scen należą do przypiętej biblioteki [lib-cinematic](https://github.com/MatPomGit/lib-cinematic). Unity Recorder umożliwia przechwytywanie ze stałą częstotliwością klatek niezależnie od wydajności podglądu. Kolejne sceny nie wymagają kopiowania kodu.
 
 Status: wdrożono źródła i automatyzację; kompilacja, import pakietów, czas i jakość renderu wymagają odbioru na docelowym Unity. Nie deklarujemy path tracingu ani działania akumulacji Recorder z URP. Zobacz [ROADMAP](ROADMAP.md).
 
 Po pierwszym rzeczywistym imporcie zatwierdź przez PR plik lock, metadane `.meta` oraz potrzebne wygenerowane zasoby i ustawienia projektu. Nie zapisuj cache ani gotowych nagrań.
 
-Modele 3D: umieść posiadane modele w `Assets/ModelInbox/`, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareModels`. Gotowe prefaby i raporty w `Assets/CinematicModels/`. Oba katalogi są lokalne. [Wspólny standard modeli 3D](https://github.com/MatPomGit/lib-cinematic/blob/fffa0d715c9af59f50acfea2df7256e383b07a87/docs/models.md).
+Modele 3D (pakiet lib-assets): umieść posiadane modele w `Assets/ModelInbox/`, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareModels`. Gotowe prefaby i raporty w `Assets/PreparedModels/`. Oba katalogi są lokalne. [Wspólny standard modeli 3D](https://github.com/MatPomGit/lib-assets/blob/6d17c89c5dd13c3d450413b0652176551e5cc2a4/docs/models.md).

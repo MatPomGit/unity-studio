@@ -6,4 +6,4 @@
 
 Generator tworzy `MaterialStudy.scenetemplate` przez SceneTemplateService. Sceny można duplikować lub tworzyć przez Scene Templates Unity. Kamera demonstracyjna ma daleką płaszczyznę 8000 m; jednostka Unity odpowiada metrowi. Własne sceny korzystają z LOD Group, wypiekanych lub wspieranych przez URP technik GI, terrain i typowych materiałów PBR. Funkcje eksperymentalne i sprzętowe wymagają oddzielnej weryfikacji. Nie narzucamy niestandardowego renderera.
 
-ModelIntake należy do lib-cinematic; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/CinematicModels. Nie duplikuje importera ani standardu.
+ModelIntake należy do lib-assets; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/PreparedModels. Nie duplikuje importera ani standardu.

@@ -2,10 +2,12 @@
   "dependencies": {
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.recorder": "5.1.8",
-    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#fffa0d715c9af59f50acfea2df7256e383b07a87"
+    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#fbe6ec918037c027b2df2ad57a0f4027870a693c",
+    "com.matpom.assets": "https://github.com/MatPomGit/lib-assets.git?path=/Packages/com.matpom.assets#6d17c89c5dd13c3d450413b0652176551e5cc2a4"
   },
   "enableLockFile": true,
   "testables": [
-    "com.matpom.cinematic"
+    "com.matpom.cinematic",
+    "com.matpom.assets"
   ]
 }

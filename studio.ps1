@@ -77,7 +77,7 @@ function Invoke-EditorJob([string]$method) {
     if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
 }
 if ($Action -eq 'PrepareModels') {
-    Invoke-EditorJob 'MatPom.Cinematic.Editor.ModelIntake.PrepareInbox'
+    Invoke-EditorJob 'MatPom.Assets.Editor.ModelIntake.PrepareInbox'
     return
 }
 if ($Action -eq 'Test') {
