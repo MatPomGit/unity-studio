@@ -1,5 +1,6 @@
 """Generate a local, unpublished Unity library package."""
 import argparse
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -88,6 +89,24 @@ def generate(slug, destination, description, studio=ROOT, template=None):
             api = json.loads(api_path.read_text(encoding="utf-8"))
             api.update(name=name, api_version="0.1.0")
             write_json(api_path, api)
+            citation_path = staging / "CITATION.cff"
+            citation = citation_path.read_text(encoding="utf-8")
+            if 'title: "REPLACE_LIB_TITLE"' not in citation:
+                raise ValueError("Unexpected citation template")
+            write(citation_path, citation.replace('title: "REPLACE_LIB_TITLE"',
+                                                  "title: " + json.dumps("MatPom " + title)))
+            state_path = staging / "PROJECT_STATE.yaml"
+            state = state_path.read_text(encoding="utf-8")
+            replacements = {
+                "component_id: REPLACE_COMPONENT_ID": "component_id: " + target.name,
+                "owner: REPLACE_OWNER": "owner: MatPomGit",
+                "updated: null": "updated: " + date.today().isoformat(),
+            }
+            for old, new in replacements.items():
+                if old not in state:
+                    raise ValueError("Unexpected project state template: " + old)
+                state = state.replace(old, new)
+            write(state_path, state)
             # Preserve the canonical roadmap and repository policies.
             for relative in (".gitignore", "ROADMAP.md", "TEMPLATE_SETUP.md"):
                 source = template / relative
