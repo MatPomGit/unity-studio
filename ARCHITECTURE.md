@@ -1,21 +1,39 @@
-# Architektura
+# Architektura — `MatPomGit/unity-studio`
 
-`Assets/Studio/Editor` generuje zasoby z API Unity, bez ręcznie tworzonego YAML. `Assets/Studio/Runtime` zawiera wyłącznie powiązanie zapisanego klipu z PlayableDirector neutralnego przykładu. Użytkownik tworzy sceny i materiały w `Assets/Studio`. `Packages/manifest.json` to deklaracja wersji pakietów; Unity sam zapisuje `packages-lock.json`. `ProjectSettings/ProjectVersion.txt` określa wersję wymaganej instalacji. `studio.ps1` prowadzi instalację lokalną i test importu.
+`unity-studio` działa wyłącznie w Unity Editorze — nie wymaga serwera, konta chmurowego ani samodzielnej aplikacji wykonywalnej. Katalogi `renders/` oraz `outputs/` pozostają lokalne.
 
-`lib-cinematic` jest właścicielem mechanizmu profili i nagrań. Studio jest właścicielem parametrów czterech zasobów URP i treści scen; nie duplikuje algorytmów biblioteki. Nie potrzebuje serwera, konta chmurowego ani aplikacji wykonywalnej poza Editorem. `renders/` i `outputs/` są lokalne.
+## 1. Struktura i granice repozytorium
 
-Generator tworzy `MaterialStudy.scenetemplate` przez SceneTemplateService. Sceny można duplikować lub tworzyć przez Scene Templates Unity. Kamera demonstracyjna ma daleką płaszczyznę 8000 m; jednostka Unity odpowiada metrowi. Własne sceny korzystają z LOD Group, wypiekanych lub wspieranych przez URP technik GI, terrain i typowych materiałów PBR. Funkcje eksperymentalne i sprzętowe wymagają oddzielnej weryfikacji. Nie narzucamy niestandardowego renderera.
+* **`Assets/Studio/Editor`:** generuje zasoby przez API Unity (bez ręcznego tworzenia YAML) oraz udostępnia akcje integrujące biblioteki `lib-*`.
+* **`Assets/Studio/Runtime`:** zawiera wyłącznie powiązanie zapisanego klipu z `PlayableDirector` w neutralnym przykładzie (`StudioClipAsset`).
+* **`Packages/manifest.json`:** deklaracja wersji pakietów (w tym przypiętych commitów); `packages-lock.json` jest zapisywany przez Unity.
+* **`ProjectSettings/ProjectVersion.txt`:** wymagana wersja instalacji Unity Editor.
+* **`tools/studio.ps1`:** lokalna instalacja, test importu oraz uruchamianie testów w trybie `-batchmode`.
 
-ModelIntake należy do lib-assets; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/PreparedModels. Nie duplikuje importera ani standardu.
+## 2. Odpowiedzialność bibliotek (`lib-*`)
 
-Lib-landskape odpowiada za fikcyjne krajobrazy dekoracyjne i zapis nowych scen. Studio uruchamia jego polecenie GenerateLandscape, bez kopiowania generatora.
+`unity-studio` nie duplikuje algorytmów, importerów ani generatorów z bibliotek — wywołuje ich publiczne API:
 
-Lib-vfx generuje niezależne, artystyczne prefaby efektów i scenę pokazową. Studio włącza pakiet przez dokładny commit i wywołuje GenerateVfx bez kopiowania kodu.
+| Biblioteka | Zakres odpowiedzialności | Wywołanie ze Studio | Zasoby lokalne / wynik |
+| --- | --- | --- | --- |
+| `lib-cinematic` | Mechanizm profili i nagrań | profile / Recorder | `renders/`, `outputs/` |
+| `lib-assets` | `ModelIntake` i ogólny import modeli | `PrepareModels` | `Assets/PreparedModels/` |
+| `lib-landskape` | Fikcyjne krajobrazy dekoracyjne i zapis scen | `GenerateLandscape` | sceny lokalne *(zweryfikuj pisownię pakietu)* |
+| `lib-vfx` | Niezależne prefaby efektów i scena pokazowa | `GenerateVfx` | przypięty commit pakietu |
+| `lib-characters` | Kwalifikacja humanoidalnych Avatarów i klipów | `PrepareCharacters` | niezależnie od `lib-assets` |
+| `lib-materials` | Wspólne dekoracyjne materiały URP Lit (bez parametrów fizycznych) | `GenerateMaterials`, `ImportVisuals` | paleta materiałów |
 
-Lib-characters kwalifikuje humanoidalne Avatary i klipy; oddzielnie od ogólnego importu modeli lib-assets. Studio integruje jego polecenie PrepareCharacters bez kopiowania kodu.
+## 3. Orkiestracja i przepływ danych (`StudioWorkspace`)
 
-Lib-materials odpowiada za wspólne dekoracyjne materiały URP Lit, nie za parametry fizyczne. Studio uruchamia akcję GenerateMaterials i korzysta z przygotowanej palety.
+1. **`StudioWorkspace`** integruje sześć powyższych API poprzez polecenia `BuildScene` oraz `BuildQueues`.
+2. Każda biblioteka pozostaje właścicielem swoich zasobów. Workspace kopiuje wyłącznie scenę i `TerrainData` do odrębnego lokalnego katalogu, zachowując wspólne materiały jako referencje.
+3. **`workspace.json`** jest zapisywany po kroku `preflight`. Kolejne uruchomienie ponownie wykorzystuje istniejący komplet dla tej samej konfiguracji pakietów.
+4. **Paleta materiałów (`ImportVisuals`):** `lib-materials` pobiera wybrane neutralne materiały z lokalnego źródła bez jego modyfikacji. Workspace preferuje ukończoną paletę importowaną; w razie jej braku generuje domyślną paletę pięciu ustawień. `fingerprint` obejmuje wybraną paletę i nakłada jej materiały ścieżki, drzew oraz parametry terenu na kopię sceny.
 
-StudioWorkspace integruje sześć publicznych API przez BuildScene i BuildQueues. Każda biblioteka jest właścicielem swoich zasobów, Workspace kopiuje wyłącznie scenę i TerrainData do odrębnego lokalnego katalogu (wspólne materiały pozostają referencjami). Manifest workspace.json zapisany po preflight; kolejne uruchomienie wykorzystuje istniejący komplet dla tej samej konfiguracji pakietów.
+## 4. Sceny i renderowanie URP
 
-ImportVisuals korzysta z lib-materials, który odbiera wybrane neutralne materiały z lokalnego źródła. Workspace preferuje ukończoną paletę importowaną, a przy jej braku generuje domyślną paletę pięciu ustawień. Fingerprint obejmuje wybraną paletę; jej materiały ścieżki, drzew i parametry terenu stosuje do kopii sceny. Nie modyfikuje źródeł.
+* Studio jest właścicielem parametrów czterech zasobów URP oraz treści własnych scen.
+* Generator tworzy `MaterialStudy.scenetemplate` przez `SceneTemplateService`; sceny można duplikować lub tworzyć z wykorzystaniem Unity Scene Templates.
+* Kamera demonstracyjna ma daleką płaszczyznę `8000 m` (1 jednostka Unity = 1 metr).
+* Własne sceny korzystają z `LOD Group`, wypiekanych lub wspieranych przez URP technik GI, `Terrain` oraz standardowych materiałów PBR.
+* Projekt nie narzuca niestandardowego renderera; funkcje eksperymentalne i sprzętowe wymagają osobnej weryfikacji.
