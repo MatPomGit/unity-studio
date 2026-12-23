@@ -1,0 +1,57 @@
+root = true
+
+# Ustawienia domyślne dla plików tekstowych
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Dokumentacja i konfiguracja
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml,json,uss,uxml}]
+indent_size = 2
+
+# Skrypty Windows (zgodne z .gitattributes)
+[*.{ps1,bat}]
+end_of_line = crlf
+
+# Pliki serializowane Unity (bez ingerencji w końcowe spacje)
+[*.{meta,unity,prefab,asset,mat,anim,controller,overrideController,physicMaterial,playable,preset}]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# Konwencje C# dla Unity i .NET
+[*.cs]
+indent_size = 4
+
+# Dyrektywy using
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:warning
+
+# Nawiasy i styl
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = true:suggestion
+csharp_space_after_keywords_in_control_flow_statements = true
+
+# Kwalifikacja i typy
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+
+# Nazewnictwo: pola prywatne w formacie _camelCase
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
