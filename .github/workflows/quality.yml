@@ -53,3 +53,20 @@ jobs:
         run: python scripts/validate_pages.py --site-dir build/site
       - name: Run unit, smoke and negative tests
         run: python -m unittest discover -s tests -v
+      - name: Validate generated library against canonical template
+        run: |
+          set -eu
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git init -q "$work/template"
+          git -C "$work/template" fetch --depth=1 https://github.com/MatPomGit/repo-template-lib.git 7c9bd0c1feff4483dc1411fcb56b48493df689c1
+          git -C "$work/template" checkout --detach FETCH_HEAD
+          test "$(git -C "$work/template" rev-parse HEAD)" = 7c9bd0c1feff4483dc1411fcb56b48493df689c1
+          python scripts/create_library.py future-tools --destination "$work/generated" --description "Integration test fixture" --template "$work/template"
+          cd "$work/generated/lib-future-tools"
+          python scripts/validate_repository.py --phase scaffold
+          python scripts/validate_documentation.py
+          python scripts/validate_pages.py
+          python -m unittest discover -s tests -v
+          python -m mkdocs build --strict
+          python scripts/validate_rendered_pages.py --strict
