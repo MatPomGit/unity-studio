@@ -33,7 +33,27 @@ namespace MatPom.Studio.Editor
             public string prop, character, gesture, previewQueue, filmQueue;
         }
 
-        static string Fingerprint() => Hash128.Compute(File.ReadAllText("Packages/manifest.json")).ToString();
+        static string Fingerprint()
+        {
+            const string lockfile = "Packages/packages-lock.json";
+            return Hash128.Compute("studio-workspace-recipe-2|" + File.ReadAllText("Packages/manifest.json") +
+                "|" + (File.Exists(lockfile) ? File.ReadAllText(lockfile) : "")).ToString();
+        }
+
+        static void EnsureIdle()
+        {
+            if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Finish or stop the render queue before editing the workspace.");
+        }
+
+        static bool ConfirmSavedScenes()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("Save modified scenes before replacing the current scene.");
+            return true;
+        }
 
         static T Require<T>(string path) where T : UnityEngine.Object
         {
@@ -96,8 +116,7 @@ namespace MatPom.Studio.Editor
 
         public static Workspace Prepare(bool fresh)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-                throw new InvalidOperationException("Prepare the studio in Edit Mode.");
+            EnsureIdle();
             StudioBootstrap.Initialize();
             StudioBootstrap.Verify();
             var existing = fresh ? null : Existing();
@@ -267,7 +286,8 @@ namespace MatPom.Studio.Editor
         [MenuItem("Tools/Studio/Open Workspace")]
         public static void OpenWorkspace()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EnsureIdle();
+            if (!ConfirmSavedScenes()) return;
             var workspace = Prepare(false);
             EditorSceneManager.OpenScene(workspace.scene, OpenSceneMode.Single);
             Selection.activeObject = Require<CinematicRenderQueue>(workspace.previewQueue);
@@ -283,11 +303,17 @@ namespace MatPom.Studio.Editor
         {
             if (Application.isBatchMode)
                 throw new InvalidOperationException("Recorder requires an interactive graphics-capable Editor.");
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-                if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("Save modified scenes first.");
+            EnsureIdle();
+            if (!ConfirmSavedScenes()) return;
             var workspace = Prepare(false);
-            EditorSceneManager.OpenScene(workspace.scene, OpenSceneMode.Single);
+            // QueueRunner must snapshot the user's existing scene setup before opening any shot.
+            // A new, untouched empty scene has no saved path, so select the workspace only in that case.
+            if (SceneManager.sceneCount == 1 && string.IsNullOrEmpty(SceneManager.GetActiveScene().path) &&
+                !SceneManager.GetActiveScene().isDirty)
+                EditorSceneManager.OpenScene(workspace.scene, OpenSceneMode.Single);
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path))
+                    throw new InvalidOperationException("Save open untitled scenes before rendering.");
             var queue = Require<CinematicRenderQueue>(film ? workspace.filmQueue : workspace.previewQueue);
             Selection.activeObject = queue;
             EditorApplication.delayCall += () => QueueRunner.Start(queue);
@@ -303,6 +329,7 @@ namespace MatPom.Studio.Editor
         [MenuItem("Tools/Studio/Verify Workspace")]
         public static void VerifyWorkspace()
         {
+            EnsureIdle();
             var workspace = Existing();
             ValidatePaths(workspace);
             Preflight(workspace.previewQueue);

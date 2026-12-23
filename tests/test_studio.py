@@ -73,6 +73,9 @@ class StudioTests(unittest.TestCase):
         self.assertIn('RenderPreview', script)
         self.assertIn('RenderFilm', script)
         self.assertIn('QueueRunner.Start(queue)', code)
+        self.assertIn('QueueRunner.Running', code)
+        self.assertIn('packages-lock.json', code)
+        self.assertIn('ConfirmSavedScenes()', code)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text().splitlines())
 
     def test_windows_entrypoints(self):
@@ -90,6 +93,9 @@ class StudioTests(unittest.TestCase):
         self.assertIn('AnimationUtility.SetEditorCurves', code)
         self.assertIn('director.playOnAwake = false', code)
         self.assertIn('-runTests -testPlatform EditMode', script)
+        for field in ('passed', 'skipped', 'inconclusive'):
+            self.assertIn(f"$report.'test-run'.{field}", script)
+        self.assertIn('NewSceneMode.Additive', code)
         self.assertIn('outputs/', (ROOT / '.gitignore').read_text())
 
 if __name__ == '__main__':

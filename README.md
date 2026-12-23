@@ -11,7 +11,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Check
 powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-`Open` przygotowuje pełny workspace i otwiera Unity ze sceną GardenStudy. Powtórzenie wykorzystuje gotowy workspace dla tej wersji pakietów, nie nadpisuje scen, materiałów ani profili. `PrepareAll` przygotowuje cały workspace bez otwierania okna; `NewWorkspace` generuje osobny zestaw, `Initialize` tylko bazę. `Test` sprawdza import, kolejki i uruchamia testy EditMode. `EditTests` uruchamia testy NUnit EditMode sześciu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
+`Open` przygotowuje pełny workspace i otwiera Unity ze sceną GardenStudy. Powtórzenie wykorzystuje gotowy workspace dla tej wersji receptury i przypiętych pakietów, nie nadpisuje scen, materiałów ani profili. `PrepareAll` przygotowuje cały workspace bez otwierania okna; `NewWorkspace` generuje osobny zestaw, `Initialize` tylko bazę. `Test` sprawdza import, kolejki i uruchamia testy EditMode. `EditTests` uruchamia testy NUnit EditMode sześciu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
 ## Praca w studio
 

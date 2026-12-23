@@ -28,6 +28,8 @@ namespace MatPom.Studio.Editor
         [MenuItem("Tools/Studio/Initialize")]
         public static void Initialize()
         {
+            if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Finish or stop the queue before initializing.");
             if (Application.unityVersion != "6000.7.0f1")
                 throw new InvalidOperationException("Unity 6000.7.0f1 is required; found " + Application.unityVersion);
             Folder(Root, "Settings");
@@ -49,11 +51,7 @@ namespace MatPom.Studio.Editor
                 PlayerSettings.colorSpace = ColorSpace.Linear;
             }
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath) == null)
-            {
-                if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                    return;
                 CreateDemo();
-            }
             if (AssetDatabase.LoadAssetAtPath<SceneTemplateAsset>(TemplatePath) == null)
                 SceneTemplateService.CreateTemplateFromScene(AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath), TemplatePath);
             if (AssetDatabase.LoadAssetAtPath<CinematicRenderQueue>(QueuePath) == null)
@@ -189,42 +187,57 @@ namespace MatPom.Studio.Editor
 
         private static void CreateDemo()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.localScale = new Vector3(300f, 1f, 300f);
-            ground.GetComponent<Renderer>().sharedMaterial = Surface("Ground", new Color(.22f, .29f, .20f), 0f, .15f);
-            for (int i = 0; i < 3; i++)
+            var original = SceneManager.GetActiveScene();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try
             {
-                var shape = GameObject.CreatePrimitive(i == 1 ? PrimitiveType.Cube : PrimitiveType.Sphere);
-                shape.name = "Material sample " + (i + 1);
-                shape.transform.position = new Vector3((i - 1) * 2.4f, 1f, 0f);
-                shape.transform.localScale = Vector3.one * 2f;
-                shape.GetComponent<Renderer>().sharedMaterial = Surface("Sample" + i, new Color(.65f, .42f + .1f*i, .27f), i * .45f, .25f + i*.3f);
+                if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate demo scene.");
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                ground.name = "Ground";
+                ground.transform.localScale = new Vector3(300f, 1f, 300f);
+                ground.GetComponent<Renderer>().sharedMaterial = Surface("Ground", new Color(.22f, .29f, .20f), 0f, .15f);
+                for (int i = 0; i < 3; i++)
+                {
+                    var shape = GameObject.CreatePrimitive(i == 1 ? PrimitiveType.Cube : PrimitiveType.Sphere);
+                    shape.name = "Material sample " + (i + 1);
+                    shape.transform.position = new Vector3((i - 1) * 2.4f, 1f, 0f);
+                    shape.transform.localScale = Vector3.one * 2f;
+                    shape.GetComponent<Renderer>().sharedMaterial = Surface("Sample" + i, new Color(.65f, .42f + .1f*i, .27f), i * .45f, .25f + i*.3f);
+                }
+                var sun = new GameObject("Sun").AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.intensity = 2f;
+                sun.shadows = LightShadows.Soft;
+                sun.transform.rotation = Quaternion.Euler(35f, -40f, 0f);
+                RenderSettings.sun = sun;
+                var camera = new GameObject("Main Camera").AddComponent<Camera>();
+                camera.tag = "MainCamera";
+                camera.nearClipPlane = .1f;
+                camera.farClipPlane = 8000f;
+                camera.transform.position = new Vector3(0f, 5f, 12f);
+                camera.transform.LookAt(new Vector3(0f, 1f, 0f));
+                camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+                CreateCameraShot(camera);
+                CreateLook();
+                camera.gameObject.AddComponent<AudioListener>();
+                if (!EditorSceneManager.SaveScene(scene, DemoPath)) throw new InvalidOperationException("Could not save demo scene.");
             }
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 2f;
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(35f, -40f, 0f);
-            RenderSettings.sun = sun;
-            var camera = new GameObject("Main Camera").AddComponent<Camera>();
-            camera.tag = "MainCamera";
-            camera.nearClipPlane = .1f;
-            camera.farClipPlane = 8000f;
-            camera.transform.position = new Vector3(0f, 5f, 12f);
-            camera.transform.LookAt(new Vector3(0f, 1f, 0f));
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-            CreateCameraShot(camera);
-            CreateLook();
-            camera.gameObject.AddComponent<AudioListener>();
-            if (!EditorSceneManager.SaveScene(scene, DemoPath)) throw new InvalidOperationException("Could not save demo scene.");
+            finally
+            {
+                try { if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original); }
+                finally { if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true); }
+            }
         }
 
         [MenuItem("Tools/Studio/Open Material Study")]
         public static void OpenDemo()
         {
+            if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Finish or stop the queue before changing scenes.");
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("Save modified scenes before opening the demo.");
             EditorSceneManager.OpenScene(DemoPath);
         }
 
@@ -257,6 +270,8 @@ namespace MatPom.Studio.Editor
         [MenuItem("Tools/Studio/Verify")]
         public static void Verify()
         {
+            if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Finish or stop the queue before verifying.");
             var profiles = AssetDatabase.LoadAssetAtPath<CinematicProfiles>(ProfilePath);
             if (profiles == null || profiles.draft == null || profiles.lookDev == null || profiles.film == null || profiles.photo == null)
                 throw new InvalidOperationException("Missing cinematic profiles. Run Initialize.");
