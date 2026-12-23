@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath
@@ -81,7 +81,18 @@ if ($Action -eq 'Test') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Verify'
     return
 }
-if ($Action -eq 'Initialize' -or -not (Test-Path (Join-Path $root 'Assets\Studio\Settings\Profiles.asset'))) {
+if ($Action -eq 'EditTests') {
+    $result = Join-Path $output ('editmode-' + [Guid]::NewGuid().ToString('N') + '.xml')
+    $log = [IO.Path]::ChangeExtension($result, '.log')
+    $arguments = "-batchmode -projectPath `"$root`" -runTests -testPlatform EditMode -testResults `"$result`" -logFile `"$log`""
+    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
+    if ($proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
+    [xml]$report = Get-Content -LiteralPath $result -Raw
+    if ($report.'test-run'.result -ne 'Passed' -or [int]$report.'test-run'.total -lt 1 -or [int]$report.'test-run'.failed -ne 0) { throw "EditMode test report was not passing: $result" }
+    Write-Host "EditMode tests passed: $result"
+    return
+}
+if ($Action -eq 'Initialize' -or $Action -eq 'Open') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
 }
 if ($Action -eq 'Open') {

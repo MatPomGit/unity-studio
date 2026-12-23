@@ -1,6 +1,8 @@
 using System;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.SceneTemplate;
+using UnityEngine.Playables;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -14,6 +16,8 @@ namespace MatPom.Studio.Editor
         private const string Settings = Root + "/Settings";
         private const string Scenes = Root + "/Scenes";
         private const string Materials = Root + "/Materials";
+        private const string Animations = Root + "/Animations";
+        private const string TemplatePath = Scenes + "/MaterialStudy.scenetemplate";
         private const string ProfilePath = Settings + "/Profiles.asset";
         private const string DemoPath = Scenes + "/MaterialStudy.unity";
         private const string QueuePath = Settings + "/DemoQueue.asset";
@@ -26,6 +30,8 @@ namespace MatPom.Studio.Editor
             Folder(Root, "Settings");
             Folder(Root, "Scenes");
             Folder(Root, "Materials");
+            Folder(Root, "Animations");
+            EditorSettings.serializationMode = SerializationMode.ForceText;
             var profiles = AssetDatabase.LoadAssetAtPath<CinematicProfiles>(ProfilePath);
             if (profiles == null)
             {
@@ -45,6 +51,8 @@ namespace MatPom.Studio.Editor
                     return;
                 CreateDemo();
             }
+            if (AssetDatabase.LoadAssetAtPath<SceneTemplateAsset>(TemplatePath) == null)
+                SceneTemplateService.CreateTemplateFromScene(AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath), TemplatePath);
             if (AssetDatabase.LoadAssetAtPath<RenderQueue>(QueuePath) == null)
             {
                 var queue = ScriptableObject.CreateInstance<RenderQueue>();
@@ -105,6 +113,72 @@ namespace MatPom.Studio.Editor
             return material;
         }
 
+        private static void CreateCameraShot(Camera camera)
+        {
+            var pivot = new GameObject("Camera orbit");
+            pivot.transform.position = new Vector3(0f, 1f, 0f);
+            camera.transform.SetParent(pivot.transform, true);
+            var animator = pivot.AddComponent<Animator>();
+            animator.applyRootMotion = false;
+            var clipPath = Animations + "/CameraOrbit.anim";
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            if (clip == null)
+            {
+                clip = new AnimationClip { frameRate = 30f };
+                string[] properties = { "localRotation.x", "localRotation.y", "localRotation.z", "localRotation.w" };
+                var curves = new AnimationCurve[4];
+                for (int component = 0; component < curves.Length; component++)
+                {
+                    var keys = new Keyframe[13];
+                    for (int point = 0; point < keys.Length; point++)
+                    {
+                        float angle = 360f * point / (keys.Length - 1);
+                        Quaternion rotation = Quaternion.Euler(0f, angle, 0f);
+                        keys[point] = new Keyframe(10f * point / (keys.Length - 1), rotation[component]);
+                    }
+                    curves[component] = new AnimationCurve(keys);
+                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), properties[component]), curves[component]);
+                }
+                clip.EnsureQuaternionContinuity();
+                AssetDatabase.CreateAsset(clip, clipPath);
+            }
+            var shotPath = Animations + "/CameraShot.asset";
+            var shot = AssetDatabase.LoadAssetAtPath<StudioClipAsset>(shotPath);
+            if (shot == null)
+            {
+                shot = ScriptableObject.CreateInstance<StudioClipAsset>();
+                shot.clip = clip;
+                AssetDatabase.CreateAsset(shot, shotPath);
+            }
+            var director = pivot.AddComponent<PlayableDirector>();
+            director.playOnAwake = false;
+            director.extrapolationMode = DirectorWrapMode.Hold;
+            director.playableAsset = shot;
+            director.SetGenericBinding(shot, animator);
+        }
+
+        private static void CreateLook()
+        {
+            string path = Settings + "/Look.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+                var tonemap = profile.Add<Tonemapping>(true);
+                tonemap.mode.Override(TonemappingMode.ACES);
+                AssetDatabase.AddObjectToAsset(tonemap, profile);
+                var bloom = profile.Add<Bloom>(true);
+                bloom.intensity.Override(0.1f);
+                bloom.threshold.Override(1.2f);
+                AssetDatabase.AddObjectToAsset(bloom, profile);
+                EditorUtility.SetDirty(profile);
+            }
+            var volume = new GameObject("Global look").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+        }
+
         private static void CreateDemo()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -132,7 +206,9 @@ namespace MatPom.Studio.Editor
             camera.farClipPlane = 8000f;
             camera.transform.position = new Vector3(0f, 5f, 12f);
             camera.transform.LookAt(new Vector3(0f, 1f, 0f));
-            camera.gameObject.AddComponent<DemoOrbit>();
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            CreateCameraShot(camera);
+            CreateLook();
             camera.gameObject.AddComponent<AudioListener>();
             if (!EditorSceneManager.SaveScene(scene, DemoPath)) throw new InvalidOperationException("Could not save demo scene.");
         }
@@ -144,6 +220,12 @@ namespace MatPom.Studio.Editor
             EditorSceneManager.OpenScene(DemoPath);
         }
 
+        [MenuItem("Tools/Studio/Film Renderer Settings")]
+        public static void OpenFilmRenderer() => Selection.activeObject = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Settings + "/FilmRenderer.asset");
+
+        [MenuItem("Tools/Studio/Photo Renderer Settings")]
+        public static void OpenPhotoRenderer() => Selection.activeObject = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Settings + "/PhotoRenderer.asset");
+
         [MenuItem("Tools/Studio/Verify")]
         public static void Verify()
         {
@@ -152,6 +234,8 @@ namespace MatPom.Studio.Editor
                 throw new InvalidOperationException("Missing cinematic profiles. Run Initialize.");
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoPath) == null)
                 throw new InvalidOperationException("Missing material study. Run Initialize.");
+            if (AssetDatabase.LoadAssetAtPath<SceneTemplateAsset>(TemplatePath) == null)
+                throw new InvalidOperationException("Missing scene template. Run Initialize.");
             var queue = AssetDatabase.LoadAssetAtPath<RenderQueue>(QueuePath);
             if (queue == null || queue.profiles == null || queue.shots == null || queue.shots.Length == 0)
                 throw new InvalidOperationException("Missing demo render queue. Run Initialize.");

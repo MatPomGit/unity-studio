@@ -1,3 +1,5 @@
 # Testy
 
 `python -m pip install -r requirements-ci.txt` w lokalnym venv, `python scripts/validate_repository.py --phase scaffold`, `python -m unittest discover -s tests -v`. CI sprawdza strukturę, politykę, manifest i dokumentację, nie kompiluje Unity i nie publikuje. `powershell -NoProfile -File .\studio.ps1 -Action Test` uruchamia dwukrotny import i weryfikację zasobów przy pomocy zainstalowanego Editora. Odbiór GPU: otwórz MaterialStudy, sprawdź cztery profile, nagraj 30 klatek i pojedyncze zdjęcie, sprawdź ich liczby/format/rozmiary, przywróć Draft. Realne testy Editor i Recorder: NOT_RUN do czasu dostępu do odpowiedniego środowiska.
+
+`powershell -NoProfile -File .\studio.ps1 -Action EditTests` uruchamia testy EditMode i wymaga rzeczywistego raportu NUnit XML z co najmniej jednym testem i bez błędów. Testy Windows i API Editor wciąż NOT_RUN.

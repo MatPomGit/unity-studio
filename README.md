@@ -11,7 +11,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Check
 powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-`Open` generuje brakujące profile URP i neutralną scenę materiałową, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
+`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode biblioteki i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
 ## Praca w studio
 
@@ -25,6 +25,8 @@ W `Tools > Studio` można przygotować zasoby i otworzyć demonstrację. W `Tool
 | LookDev | światło i materiały | 1 / 2 | 500 m |
 | Film | nagranie | 1 / 4 | 1500 m |
 | Photo | stopklatka | 1 / 8 | 2000 m |
+
+Scena zawiera zapisany klip animacji kamery na 10 s, przydzielony do PlayableDirector; nie uruchamia się sam podczas rozgrzewania. Szablon `MaterialStudy.scenetemplate` jest gotowy do powielania. Wspólna korekcja obrazu: ACES i delikatny bloom.
 
 Nagrywanie i wspólne narzędzia należą do przypiętej biblioteki [lib-cinematic](https://github.com/MatPomGit/lib-cinematic). Unity Recorder umożliwia przechwytywanie ze stałą częstotliwością klatek niezależnie od wydajności podglądu. Kolejne sceny nie wymagają kopiowania kodu.
 

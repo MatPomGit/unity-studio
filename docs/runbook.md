@@ -3,9 +3,15 @@
 1. `powershell -NoProfile -File .\studio.ps1 -Action Open`.
 2. Otwórz scenę MaterialStudy, sprawdź profil Draft i kadr. Utwórz nową scenę lub zapisz kopię przykładu pod inną nazwą; nie modyfikuj animacji demonstracyjnej podczas nagrywania własnej Timeline.
 3. Pracuj w Draft, potem LookDev. Dla krajobrazu włącz natywne LOD Group, Terrain i testuj cienie oraz clipping na docelowych ujęciach; nie zwiększaj zasięgu cieni do zasięgu kamery bez pomiaru GPU.
-4. W oknie `Tools > Cinematic > Studio` wskaż gotową kolejkę `Assets/Studio/Settings/DemoQueue.asset` lub utwórz własną. Film: np. 3840 × 2160, 30 fps. Photo: pojedyncza klatka w wyższej rozdzielczości. Zapisuj lokalnie, preferuj sekwencje PNG/EXR i składaj film po nagraniu. Recorder wymaga aktywnej sceny/play mode. Nie nagrywaj w trybie `-nographics`.
-5. Porównaj pliki z zakresem klatek, sprawdź obraz, ewentualne braki i czas. Przełącz z powrotem do Draft przed edycją. Materiały sceny pozostają wspólne.
+4. W oknie `Tools > Cinematic > Studio` wskaż gotową kolejkę `Assets/Studio/Settings/DemoQueue.asset` lub utwórz własną. Film: np. 3840 × 2160, 30 fps. Photo: pojedyncza klatka w wyższej rozdzielczości. Zapisuj lokalnie, preferuj sekwencje PNG i składaj film po nagraniu. Recorder wymaga aktywnej sceny/play mode. Nie nagrywaj w trybie `-nographics`.
+5. Porównaj pliki z zakresem klatek, sprawdź obraz, ewentualne braki i czas. Przełącz z powrotem do Draft przed edycją. Materiały sceny pozostają wspólne. PNG jest jedynym automatycznym formatem sekwencji obecnego MVP.
 
 `-Action Test` uruchamia import i weryfikację zasobów bez modyfikacji istniejących. Kiedy Unity nie startuje, otwórz log z `outputs/`, sprawdź wersję Editora, licencję i rozwiązywanie pakietów. Nie wyłączaj zabezpieczeń pakietów. Wszelkie dodatkowe integracje wymagają osobnego odbioru.
 
 Film MP4: `studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>` korzysta z lokalnego FFmpeg (PATH lub `-FFmpegPath`), sprawdza dowód integralności i nie nadpisuje plików. Jest to kodowanie bez dźwięku H.264; sekwencja PNG pozostaje materiałem źródłowym.
+
+## Dodatkowe techniki URP (nie są automatycznie skonfigurowane)
+
+1. `Tools > Studio > Film Renderer Settings` lub `Photo Renderer Settings` otwiera odpowiedni Universal Renderer. Dodaj Screen Space Ambient Occlusion (jeśli w danej wersji dostępne, wybierz GTAO), Screen Space Reflection. Dostosuj Volume Override SSR. Nie dodawaj ich do Draft.
+2. Surface Cache GI wymaga wyłączenia Static Batching, ustawienia Default Mesh Buffer Target na Raw w Graphics, dodania Renderer Feature oraz Global Volume Override Surface Cache Global Illumination. Na DX12 używa sprzętowego śledzenia promieni, jeśli sprzęt i konfiguracja to wspierają; nie jest to path tracing. Nie łącz tej techniki z baked GI. Ustaw ją dla konkretnej produkcji dopiero po ocenie jakości i pamięci GPU.
+3. W filmie zwiększ rozgrzewanie klatek dla technik temporalnych, porównuj cienie i odbicia na klatkach testowych, zapisuj wyniki. Zobacz instrukcje Unity 6.7: [SSR](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/reflection-probes/ssr/ssr-enable), [Surface Cache GI](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/surface-cache-gi/set-up).

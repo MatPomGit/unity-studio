@@ -54,7 +54,7 @@ REQUIRED = (
     "docs/dependencies.md", "docs/testing.md", "docs/installation.md",
     "docs/privacy.md", "docs/releases.md", "docs/pages.md",
     "docs/adr/0001-contract.md", "docs/hardware.md",
-    "Assets/Studio/Editor/StudioBootstrap.cs", "Assets/Studio/Runtime/DemoOrbit.cs",
+    "Assets/Studio/Editor/StudioBootstrap.cs", "Assets/Studio/Runtime/StudioClipAsset.cs",
     "Packages/manifest.json", "ProjectSettings/ProjectVersion.txt", "tests/test_contract.py",
     "scripts/validate_repository.py", "tests/test_studio.py",
 )
@@ -68,7 +68,7 @@ SHA40 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 BAD_SEGMENTS = {"secrets", "credentials", "participants", "raw", "private", "processed-private"}
 IGNORED_DIRS = {".git", ".venv", ".venv-ci", "venv", "__pycache__", "node_modules", "dist", "build", "outputs", "renders", "Library", "Temp", "Logs", "UserSettings"}
-TEXT_SUFFIXES = {".md", ".py", ".json", ".yaml", ".yml", ".cff", ".toml", ".txt", ".ini", ".cfg", ".sh", ".ps1", ".xml"}
+TEXT_SUFFIXES = {".md", ".py", ".json", ".yaml", ".yml", ".cff", ".toml", ".txt", ".ini", ".cfg", ".sh", ".ps1", ".xml", ".cs", ".shader", ".hlsl", ".asmdef", ".asset", ".unity"}
 TOKEN_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
     re.compile(r"(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9_]{36,}(?![A-Za-z0-9_])"),
