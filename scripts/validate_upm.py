@@ -6,12 +6,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = re.compile(r"https://github\.com/MatPomGit/(lib-[a-z]+)\.git\?path=/Packages/(com\.matpom\.[a-z]+)#([0-9a-f]{40})")
+PIN = re.compile(r"https://github\.com/MatPomGit/(lib-[a-z0-9-]+)\.git\?path=/Packages/(com\.matpom\.[a-z]+)#([0-9a-f]{40})")
 VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?")
-
-REQUIRED = {"com.matpom." + name for name in
-            ("assets", "landscape", "materials", "vfx", "characters", "cinematic")}
-
 
 def unique_object(pairs):
     result = {}
@@ -33,6 +29,14 @@ def validate(root, require_lock=False):
         except (OSError, ValueError) as exc:
             errors.append(f"{name}: {exc}")
             return {}
+    catalog = read("studio-libraries.json")
+    libraries = catalog.get("libraries")
+    if catalog.get("schema_version") != 1 or not isinstance(libraries, dict) or not libraries:
+        return errors + ["invalid Studio library catalog"], warnings
+    for name, spec in libraries.items():
+        if not name.startswith("com.matpom.") or not isinstance(spec, dict) or not isinstance(spec.get("repository"), str) or type(spec.get("required")) is not bool:
+            return errors + [f"{name}: invalid catalog entry"], warnings
+    required = {name for name, spec in libraries.items() if spec["required"]}
     manifest = read("manifest.json")
     deps = manifest.get("dependencies")
     if not isinstance(deps, dict):
@@ -40,15 +44,17 @@ def validate(root, require_lock=False):
     if manifest.get("enableLockFile") is not True:
         errors.append("enableLockFile must be true")
     custom = {k: v for k, v in deps.items() if k.startswith("com.matpom.")}
-    for name in sorted(REQUIRED - custom.keys()):
+    for name in sorted(required - custom.keys()):
         errors.append(f"{name}: required Studio package missing")
     testables = manifest.get("testables")
     if not isinstance(testables, list) or not all(isinstance(x, str) for x in testables) or set(testables) != set(custom) or len(testables) != len(custom):
         errors.append("testables must list every Studio package exactly once")
     for name, value in custom.items():
         match = PIN.fullmatch(value) if isinstance(value, str) else None
-        suffix = name.removeprefix("com.matpom.")
-        repo = "lib-landskape" if suffix == "landscape" else "lib-" + suffix
+        if name not in libraries:
+            errors.append(f"{name}: unregistered Studio package")
+            continue
+        repo = libraries[name]["repository"]
         if not match or match.group(1) != repo or match.group(2) != name:
             errors.append(f"{name}: invalid pinned Git dependency")
     for name in ("com.unity.render-pipelines.universal", "com.unity.recorder"):
