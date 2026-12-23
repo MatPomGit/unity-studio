@@ -16,7 +16,7 @@ Szablon studia do przygotowywania animacji, zdjęć i filmów w **Unity 6.7 LTS*
 
 ## Szybki start (Windows)
 
-1. Zainstaluj w Unity Hub **Editor `6000.7.0f1`** oraz **Git for Windows**, a następnie aktywuj własną licencję Unity.
+1. Zainstaluj w Unity Hub **Editor `6000.7.1f1`** oraz **Git for Windows**, a następnie aktywuj własną licencję Unity.
 2. W katalogu repozytorium uruchom:
 
 ```powershell
