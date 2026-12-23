@@ -1,7 +1,7 @@
 """Fail-closed, offline checks for the app template and release evidence.
 
 Install the pinned validation dependencies from requirements-ci.txt.
-The scaffold phase checks structure and synthetic contracts, not application quality.
+The scaffold phase checks structure and declared dependencies, not application quality.
 Release evidence must be generated outside the committed template to avoid a
 circular requirement to commit the hash of the commit containing that same hash.
 """
@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime
 import re
 import subprocess
 import sys
@@ -22,8 +21,6 @@ from validate_pages import check_pages
 
 try:
     import yaml
-    from jsonschema import Draft202012Validator, FormatChecker
-    from jsonschema.exceptions import SchemaError
 except ImportError as exc:
     raise SystemExit(
         "Missing validation dependency: install with "
@@ -38,7 +35,7 @@ REQUIRED = (
     "README.md", "AGENTS.md", "ARCHITECTURE.md", "PROJECT_STATE.yaml",
     "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "SUPPORT.md",
     "SECURITY.md", "LICENSE", "CITATION.cff",
-    "CHANGELOG.md", "TEMPLATE_SETUP.md", "mkdocs.yml", ".gitignore",
+    "CHANGELOG.md", "studio.ps1", "mkdocs.yml", ".gitignore",
     ".gitattributes", ".github/ACTIONS_POLICY.md",
     ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/work-item.md",
     ".github/workflows/quality.yml", "requirements-ci.txt",
@@ -57,9 +54,9 @@ REQUIRED = (
     "docs/dependencies.md", "docs/testing.md", "docs/installation.md",
     "docs/privacy.md", "docs/releases.md", "docs/pages.md",
     "docs/adr/0001-contract.md", "docs/hardware.md",
-    "src/README.md", "tests/fixtures/event.synthetic.json",
-    "config/events.schema.json", "tests/test_contract.py",
-    "scripts/validate_repository.py",
+    "Assets/Studio/Editor/StudioBootstrap.cs", "Assets/Studio/Runtime/DemoOrbit.cs",
+    "Packages/manifest.json", "ProjectSettings/ProjectVersion.txt", "tests/test_contract.py",
+    "scripts/validate_repository.py", "tests/test_studio.py",
 )
 SEMVER = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -69,9 +66,8 @@ SEMVER = re.compile(
 )
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
-UTC_RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
 BAD_SEGMENTS = {"secrets", "credentials", "participants", "raw", "private", "processed-private"}
-IGNORED_DIRS = {".git", ".venv", ".venv-ci", "venv", "__pycache__", "node_modules", "dist", "build", "outputs"}
+IGNORED_DIRS = {".git", ".venv", ".venv-ci", "venv", "__pycache__", "node_modules", "dist", "build", "outputs", "renders", "Library", "Temp", "Logs", "UserSettings"}
 TEXT_SUFFIXES = {".md", ".py", ".json", ".yaml", ".yml", ".cff", ".toml", ".txt", ".ini", ".cfg", ".sh", ".ps1", ".xml"}
 TOKEN_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
@@ -214,58 +210,6 @@ def git_revision(root: Path) -> tuple[str | None, bool]:
             dirty.returncode == 0)
 
 
-def validate_schema(root: Path, schema: dict, errors: list[str]) -> None:
-    if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
-        errors.append("CONTRACT: unsupported JSON Schema dialect")
-        return
-    # Validate the schema itself before inspecting nested keywords.
-    # Invalid keyword types must produce a controlled failure, not a traceback.
-    try:
-        Draft202012Validator.check_schema(schema)
-    except SchemaError:
-        errors.append("CONTRACT: invalid JSON Schema")
-        return
-    properties = schema.get("properties")
-    if not isinstance(properties, dict):
-        errors.append("CONTRACT: missing properties map")
-        return
-    version_property = properties.get("schema_version")
-    if not isinstance(version_property, dict) or version_property.get("const") != 1:
-        errors.append("CONTRACT: event schema_version must be 1")
-    mandatory = {"schema_version", "event_id", "session_id", "timestamp_utc",
-                 "source", "event_type", "quality", "payload"}
-    declared = schema.get("required")
-    if not isinstance(declared, list) or not mandatory.issubset(set(
-        item for item in declared if isinstance(item, str)
-    )):
-        errors.append("CONTRACT: required event fields missing")
-    if schema.get("additionalProperties") is not False:
-        errors.append("CONTRACT: additionalProperties must be false")
-    try:
-        event = load_json(root / "tests/fixtures/event.synthetic.json", errors,
-                          "tests/fixtures/event.synthetic.json")
-        if event:
-            validator = Draft202012Validator(schema, format_checker=FormatChecker())
-            problems = list(validator.iter_errors(event))
-            if problems:
-                errors.append("EVENT SCHEMA: synthetic example invalid")
-            # JSON Schema's format checker may silently skip date-time without
-            # optional format dependencies. Enforce UTC/RFC3339 independently.
-            timestamp = event.get("timestamp_utc")
-            if not isinstance(timestamp, str) or not UTC_RFC3339.fullmatch(timestamp):
-                errors.append("EVENT SCHEMA: synthetic example invalid")
-            else:
-                try:
-                    parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-                    if parsed.utcoffset().total_seconds() != 0:
-                        errors.append("EVENT SCHEMA: synthetic example invalid")
-                except (ValueError, AttributeError, OverflowError):
-                    errors.append("EVENT SCHEMA: synthetic example invalid")
-            if event.get("quality") != "synthetic":
-                errors.append("EVENT QUALITY: example must remain synthetic")
-    except SchemaError:
-        errors.append("CONTRACT: invalid JSON Schema")
-
 
 def check(root: Path = ROOT, phase: str = "scaffold", evidence: Path | None = None) -> list[str]:
     root = Path(root).resolve()
@@ -282,8 +226,6 @@ def check(root: Path = ROOT, phase: str = "scaffold", evidence: Path | None = No
     c = load_json(root / "config/component.json", errors, "config/component.json")
     template_gate = load_json(root / "config/release-gate.json", errors,
                               "config/release-gate.json")
-    schema = load_json(root / "config/events.schema.json", errors,
-                       "config/events.schema.json")
     state = load_yaml(root / "PROJECT_STATE.yaml", errors, "PROJECT_STATE.yaml")
     citation = load_yaml(root / "CITATION.cff", errors, "CITATION.cff")
     if errors:
@@ -325,11 +267,8 @@ def check(root: Path = ROOT, phase: str = "scaffold", evidence: Path | None = No
         errors.append("CITATION: title/manifest mismatch")
     if citation.get("version") != c.get("version"):
         errors.append("CITATION: version/manifest mismatch")
-    if c.get("export_contract") != "config/events.schema.json":
-        errors.append("CONTRACT: export_contract path mismatch")
     if not isinstance(c.get("source_paths"), list) or not c.get("source_paths"):
         errors.append("SOURCES: non-empty source_paths required")
-    validate_schema(root, schema, errors)
     errors.extend(check_roadmap(root))
     errors.extend(check_documentation(root))
     errors.extend(check_pages(root))

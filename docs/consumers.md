@@ -1,5 +1,3 @@
-# Odbiorcy i zależności
+# Odbiorcy
 
-Wymień znane repozytoria `msc-*`, `app-*` i `lib-*`, które rzeczywiście wykorzystują komponent.
-Dla każdego zapisz `repository`, `version/tag/SHA`, rodzaj integracji, kontrakt i plan migracji.
-Nie wpisuj fikcyjnych odbiorców dla spełnienia szablonu. Brak odbiorcy jest zgodnym statusem projektu rozwojowego.
+Twórcy animacji i wizualizacji. Studio instaluje lib-cinematic przez konkretny commit, nie kopiuje implementacji. Kolejne projekty mogą korzystać bezpośrednio z biblioteki.

@@ -31,3 +31,12 @@ obj/
 node_modules/
 
 # Carefully review additional platform-specific ignores; never ignore required lockfiles.
+UserSettings/
+.vs/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.unityproj
+Recordings/
+renders/

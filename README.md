@@ -1,46 +1,33 @@
-# REPLACE_APP_TITLE
+# Unity Studio
 
-**Rodzaj:** `app-*` (nie `msc-*`) · **Etap:** scaffold · **Status pomiarowy:** NOT_VERIFIED.  
-**Autor podstawowy:** Mateusz Pomianek; współautorzy opcjonalnie po potwierdzeniu wkładu.
+Szablon studia do przygotowywania animacji, zdjęć i filmów w Unity 6.7 LTS. URP, metry, liniowa przestrzeń barw, prosty interfejs edytora. Nie jest grą ani systemem symulacji.
 
-## Funkcja i odbiorcy
+## Windows
 
-REPLACE: zdefiniuj pojedynczą funkcję aplikacji, odbiorców, środowiska wykonania i granicę odpowiedzialności. Aplikacja nie jest artykułem naukowym.
+Zainstaluj w Unity Hub Editor 6000.7.0f1 oraz Git for Windows. Aktywuj własną licencję Unity. W katalogu repozytorium:
 
-## Integracja
-
-Interfejsy i formaty danych: [docs/contracts.md](docs/contracts.md). Aparatura: [docs/hardware.md](docs/hardware.md).
-Programy badawcze i projekty `msc-*` instalują określone wydanie, nigdy nie kopiują całego źródła.
-
-## Stan
-
-`config/component.json` określa docelową platformę i transport danych; `config/release-gate.json` blokuje wydanie do zakończenia testów.
-
-## Walidacja szkieletu
-
-```bash
-python -m pip install -r requirements-ci.txt
-python scripts/validate_repository.py --phase scaffold
-python -m unittest discover -s tests -v
-# Po skonfigurowaniu aplikacji można wykonać smoke test CLI:
-python src/desktop/example_cli.py --output outputs/example.synthetic.json
+```powershell
+powershell -NoProfile -File .\studio.ps1 -Action Check
+powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-Konfiguracja metadanych: `python scripts/init_app.py --help`. Wzorcowe CLI `src/desktop/example_cli.py` emituje wyłącznie zdarzenie syntetyczne; nie jest aplikacją produkcyjną ani adapterem sprzętu.
+`Open` generuje brakujące profile URP i neutralną scenę materiałową, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
-Rozpocznij od [TEMPLATE_SETUP.md](TEMPLATE_SETUP.md). Strukturę dokumentów oraz automatyczne limity znaków opisuje [standard dokumentacji](docs/documentation.md). Architektura, zagrożenia i ADR pozostają w stanie scaffold do czasu opracowania rzeczywistego projektu. Strona Pages jest opcjonalna i korzysta tylko z odrębnego `site/`; nie jest bazą danych. Jej publikacja wymaga osobnego zatwierdzenia. Zobacz [politykę Pages](docs/pages.md).
+## Praca w studio
 
-## Audyt wzorca i CI
+Gotowy film MP4: po nagraniu zainstaluj lokalnie FFmpeg (z `libx264`), a następnie uruchom `powershell -NoProfile -File .\studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>`. Skrypt zweryfikuje sumy SHA-256 i kolejność klatek, odczyta fps, zapisze `film.mp4` obok plików źródłowych bez nadpisywania. Zdjęcie pozostaje PNG.
 
-Zobacz [niezależny audyt z 2026-11-19](reviews/2026-11-19-template-audit.md) i plan napraw P0–P2. Repozytoria publiczne mogą korzystać z bezpiecznych GitHub-hosted runners. Podstawowy workflow `.github/workflows/quality.yml` uruchamia walidację i testy, ale nie publikuje pakietów. Kontrolę wydania i ograniczenia dowodowe opisano w [docs/releases.md](docs/releases.md).
+W `Tools > Studio` można przygotować zasoby i otworzyć demonstrację. W `Tools > Cinematic > Studio` wybierz gotową kolejkę `Assets/Studio/Settings/DemoQueue.asset` lub własną kolejkę. Szczegóły: [procedura pracy](docs/runbook.md).
 
-## Rozwój
+| Profil | Zastosowanie | Skala / MSAA | Cienie |
+|---|---|---|---|
+| Draft | płynne prototypowanie | 0,6 / 1 | 150 m |
+| LookDev | światło i materiały | 1 / 2 | 500 m |
+| Film | nagranie | 1 / 4 | 1500 m |
+| Photo | stopklatka | 1 / 8 | 2000 m |
 
-[ROADMAP.md](ROADMAP.md): kryteria M0–M7; zadania: GitHub Issues; wydania: Milestones. Raport: `python scripts/roadmap_progress.py`.
+Nagrywanie i wspólne narzędzia należą do przypiętej biblioteki [lib-cinematic](https://github.com/MatPomGit/lib-cinematic). Unity Recorder umożliwia przechwytywanie ze stałą częstotliwością klatek niezależnie od wydajności podglądu. Kolejne sceny nie wymagają kopiowania kodu.
 
-## Uruchamianie Python
+Status: wdrożono źródła i automatyzację; kompilacja, import pakietów, czas i jakość renderu wymagają odbioru na docelowym Unity. Nie deklarujemy path tracingu ani działania akumulacji Recorder z URP. Zobacz [ROADMAP](ROADMAP.md).
 
-`python run.py` tworzy lokalne `.venv`, instaluje zależności runtime z przypiętych manifestów (jeżeli są zadeklarowane) i przekazuje argumenty aplikacji. Kolejny start nie instaluje ponownie niezmienionych zależności. W szablonie dostosuj `ENTRY` i `REQUIREMENTS` do aplikacji. Python 3.11+, ewentualnie Git i dostęp do źródeł pakietów, pozostają wymaganiami wstępnymi. Przy awarii napraw przyczynę i ponów start; nie instaluj globalnie. Do czystego odtworzenia użyj nowego checkoutu lub odtwórz wyłącznie lokalne `.venv` po zabezpieczeniu danych.
-
-
-Linux: uruchom `run.sh` dwuklikiem (jeśli menedżer plików wykonuje skrypty) albo `./run.sh` w terminalu. Skrypt ma prawo wykonywania w Git i deleguje do `run.py`; argumenty CLI są przekazywane bez zmian. Jeśli menedżer otwiera tekst, wybierz Uruchom lub uruchom w terminalu.
+Po pierwszym rzeczywistym imporcie zatwierdź przez PR plik lock, metadane `.meta` oraz potrzebne wygenerowane zasoby i ustawienia projektu. Nie zapisuj cache ani gotowych nagrań.

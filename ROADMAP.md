@@ -1,14 +1,6 @@
 # ROADMAP
 
-**Plan 1.1.0 | 2026-12-03.** Dwa zastosowania: utrzymanie szablonu oraz plan pierwszego stabilnego wydania w repozytorium potomnym. Zadania: GitHub Issues; wydania: Milestones. Nie twórz BACKLOG.md ani TODO.md. SemVer jest niezależny od dojrzałości.
-
-Szablon jest szkieletem, nie gotową aplikacją: [instrukcja inicjalizacji](TEMPLATE_SETUP.md), [referencyjne CLI](src/desktop/example_cli.py) i [walidacja CI](.github/workflows/quality.yml) stanowią punkt startu. Syntetyczny przykład nie potwierdza integracji, sprzętu ani skuteczności projektu badawczego. Nie zaznaczaj kryteriów produktu w szablonie.
-
-Priorytet utrzymania: rozlicz otwarte ustalenia [niezależnej recenzji #3](https://github.com/MatPomGit/repo-template-app/issues/3) na obecnym SHA, potwierdź wymuszenie CI i review zgodnie z [polityką](.github/ACTIONS_POLICY.md), a potem sprawdź migrację na jednym repozytorium potomnym. Zachowaj istniejące dowody wydania i rozróżniaj walidację deklaracji od weryfikacji pochodzenia artefaktu. Zmiany w szablonie nie propagują się automatycznie.
-
-Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evidence: https://github.com/OWNER/REPO/pull/123` (również issue, commit lub actions/runs). Dowód musi potwierdzać kryterium; sam link nie jest dowodem. Cofnij zaznaczenie, jeśli dowód utracił ważność. Szablon nie jest dowodem działania pakietu.
-
-`python scripts/roadmap_progress.py` oblicza postęp jako udział spełnionych kryteriów oraz najwyższy kolejny w pełni ukończony etap od M0. Jest to miara realizacji kryteriów, nie nakładu pracy ani jakości. M8 oznacza utrzymanie po M7; dalsze wydania planuj w Issues/Milestones.
+**Plan studia | 2026-12-23.** Zadania zapisujemy w jednym PR na etap; kryterium oznaczamy `[x]` wyłącznie po potwierdzeniu go: ` | evidence: https://github.com/OWNER/REPO/pull/123`. Raport: `python scripts/roadmap_progress.py`. Rzeczywista kompilacja, profile, nagrania i przywracanie podglądu wymagają osobnego odbioru.
 
 ## M0 Koncepcja
 
@@ -32,7 +24,7 @@ Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evi
 
 ## M4 Walidacja
 
-- [ ] M4.1 Testy integracyjne i regresyjne na deklarowanych platformach przechodzą; dane syntetyczne i urządzenia mają osobne dowody
+- [ ] M4.1 Testy integracyjne i regresyjne na deklarowanych platformach przechodzą; testy GPU i statyczne mają osobne dowody
 - [ ] M4.2 Zweryfikowano bezpieczeństwo, licencje i zależności
 
 ## M5 Użyteczność
@@ -48,4 +40,4 @@ Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evi
 ## M7 Wydanie stabilne
 
 - [ ] M7.1 Autoryzowane stabilne wydanie z identyfikowalnym artefaktem jest dostępne
-- [ ] M7.2 Odbiorca instaluje przypięty artefakt i odtwarza główny scenariusz bez kopiowania kodu do repozytorium badawczego
+- [ ] M7.2 Odbiorca otwiera świeży klon, nagrywa film i zdjęcie bez ręcznej konfiguracji generatora

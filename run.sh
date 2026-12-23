@@ -1,4 +1,0 @@
-#!/bin/sh
-set -eu
-CDPATH= cd -- "$(dirname -- "$0")"
-exec python3 ./run.py "$@"

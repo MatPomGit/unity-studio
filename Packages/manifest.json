@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "com.unity.recorder": "5.1.8",
+    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#cb18ff6c4e8b8f871ce5eb32e5aa689e58112d48"
+  },
+  "enableLockFile": true
+}

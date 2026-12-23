@@ -1,0 +1,89 @@
+[CmdletBinding()]
+param(
+    [ValidateSet('Check','Initialize','Open','Test','Encode')][string]$Action = 'Open',
+    [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
+    [string]$ReceiptPath,
+    [string]$FFmpegPath
+)
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+if ($Action -eq 'Encode') {
+    if (-not $ReceiptPath) { throw 'Supply -ReceiptPath (receipt.json from a completed cinematic shot).' }
+    $renderRoot = [IO.Path]::GetFullPath((Join-Path $root 'renders')) + [IO.Path]::DirectorySeparatorChar
+    $receiptFile = (Resolve-Path -LiteralPath $ReceiptPath).Path
+    if (-not $receiptFile.StartsWith($renderRoot, [StringComparison]::OrdinalIgnoreCase) -or
+        [IO.Path]::GetFileName($receiptFile) -ne 'receipt.json') { throw 'Receipt must be a receipt.json inside renders/.' }
+    if (-not $FFmpegPath) { $FFmpegPath = (Get-Command ffmpeg.exe -ErrorAction Stop).Source }
+    $FFmpegPath = (Resolve-Path -LiteralPath $FFmpegPath).Path
+    if (-not (Test-Path -LiteralPath $FFmpegPath -PathType Leaf)) { throw 'FFmpeg executable not found.' }
+    $shotDir = Split-Path -Parent $receiptFile
+    $receipt = Get-Content -LiteralPath $receiptFile -Raw | ConvertFrom-Json
+    $files = @($receipt.files)
+    if ($receipt.schema -ne 1 -or $receipt.frames -lt 2 -or $files.Count -ne $receipt.frames -or
+        $receipt.fps -lt 1 -or $receipt.fps -gt 120 -or [int]$receipt.fps -ne $receipt.fps -or
+        $receipt.width -lt 2 -or $receipt.height -lt 2 -or $receipt.width % 2 -ne 0 -or $receipt.height % 2 -ne 0) {
+        throw 'Invalid video receipt (schema, frame count, fps, or even resolution). A photo does not require encoding.'
+    }
+    $first = $null
+    $expected = $null
+    foreach ($frame in $files) {
+        if ($frame.name -notmatch '^frame_([0-9]{4,})\.png$' -or $frame.sha256 -notmatch '^[0-9a-f]{64}$') {
+            throw 'Invalid frame filename or hash in receipt.'
+        }
+        # Save the frame number before any subsequent regex overwrites $Matches.
+        $index = [int]([regex]::Match($frame.name, '^frame_([0-9]{4,})\.png$').Groups[1].Value)
+        if ($null -eq $first) { $first = 0; $expected = 0 }
+        if ($index -ne $expected -or $frame.name -ne ('frame_{0:D4}.png' -f $index)) { throw 'Non-consecutive frames in receipt.' }
+        $expected++
+        $framePath = Join-Path $shotDir $frame.name
+        $entry = Get-Item -LiteralPath $framePath
+        if ($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $entry.Length -ne $frame.bytes -or
+            (Get-FileHash -LiteralPath $framePath -Algorithm SHA256).Hash -ne $frame.sha256) { throw "Frame integrity check failed: $($frame.name)" }
+    }
+    $target = Join-Path $shotDir 'film.mp4'
+    if (Test-Path -LiteralPath $target) { throw "Output already exists: $target" }
+    $temporary = Join-Path $shotDir ('.partial-' + [Guid]::NewGuid().ToString('N') + '.mp4')
+    try {
+        & $FFmpegPath -n -framerate ([string][int]$receipt.fps) -start_number $first -i (Join-Path $shotDir 'frame_%04d.png') -frames:v $files.Count -an -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart $temporary
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $temporary -PathType Leaf)) { throw 'FFmpeg failed. PNG originals remain unchanged.' }
+        [IO.File]::Move($temporary, $target)
+        Write-Host "Encoded: $target"
+    } finally {
+        if (Test-Path -LiteralPath $temporary -PathType Leaf) { Remove-Item -LiteralPath $temporary }
+    }
+    return
+}
+$version = ((Get-Content (Join-Path $root 'ProjectSettings\ProjectVersion.txt') -First 1) -split ':',2)[1].Trim()
+if (-not $UnityEditorPath) {
+    $UnityEditorPath = Join-Path $env:ProgramFiles "Unity\Hub\Editor\$version\Editor\Unity.exe"
+}
+if (-not (Test-Path -LiteralPath $UnityEditorPath -PathType Leaf)) {
+    throw "Unity $version not found. Install in Unity Hub or supply -UnityEditorPath."
+}
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw 'Install Git for Windows and ensure git.exe is on PATH (required by Unity Package Manager).'
+}
+$UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
+if ($Action -eq 'Check') {
+    Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
+    return
+}
+$output = Join-Path $root 'outputs'
+New-Item -ItemType Directory -Force -Path $output | Out-Null
+function Invoke-EditorJob([string]$method) {
+    $log = Join-Path $output "$($method.Split('.')[-1]).log"
+    $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
+    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
+    if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
+}
+if ($Action -eq 'Test') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Verify'
+    return
+}
+if ($Action -eq 'Initialize' -or -not (Test-Path (Join-Path $root 'Assets\Studio\Settings\Profiles.asset'))) {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+}
+if ($Action -eq 'Open') {
+    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -openfile `"$(Join-Path $root 'Assets\Studio\Scenes\MaterialStudy.unity')`""
+}

@@ -1,18 +1,11 @@
-# Instrukcja operacyjna (runbook)
+# Praca w studio
 
-**Stan: NOT_CONFIGURED.** Ten plik nie opisuje działającego serwisu ani dostępu do hosta.
+1. `powershell -NoProfile -File .\studio.ps1 -Action Open`.
+2. Otwórz scenę MaterialStudy, sprawdź profil Draft i kadr. Utwórz nową scenę lub zapisz kopię przykładu pod inną nazwą; nie modyfikuj animacji demonstracyjnej podczas nagrywania własnej Timeline.
+3. Pracuj w Draft, potem LookDev. Dla krajobrazu włącz natywne LOD Group, Terrain i testuj cienie oraz clipping na docelowych ujęciach; nie zwiększaj zasięgu cieni do zasięgu kamery bez pomiaru GPU.
+4. W oknie `Tools > Cinematic > Studio` wskaż gotową kolejkę `Assets/Studio/Settings/DemoQueue.asset` lub utwórz własną. Film: np. 3840 × 2160, 30 fps. Photo: pojedyncza klatka w wyższej rozdzielczości. Zapisuj lokalnie, preferuj sekwencje PNG/EXR i składaj film po nagraniu. Recorder wymaga aktywnej sceny/play mode. Nie nagrywaj w trybie `-nographics`.
+5. Porównaj pliki z zakresem klatek, sprawdź obraz, ewentualne braki i czas. Przełącz z powrotem do Draft przed edycją. Materiały sceny pozostają wspólne.
 
-## Po pierwszym uruchomieniu aplikacji
+`-Action Test` uruchamia import i weryfikację zasobów bez modyfikacji istniejących. Kiedy Unity nie startuje, otwórz log z `outputs/`, sprawdź wersję Editora, licencję i rozwiązywanie pakietów. Nie wyłączaj zabezpieczeń pakietów. Wszelkie dodatkowe integracje wymagają osobnego odbioru.
 
-Podaj zweryfikowane polecenia instalacji, uruchomienia i zatrzymania **jedynie na posiadanym lub zatwierdzonym środowisku**, identyfikator wersji, porty i logi bez danych wrażliwych. Opisz kryteria zdrowia aplikacji, typowe objawy usterek, diagnostykę tylko do odczytu, sposób backupu/odtworzenia, rollback, aktualizację zależności i właściciela kontaktu. Jeśli program jest aplikacją lokalną, nie twórz fikcyjnej procedury usługi systemowej.
-
-Przed każdą operacją modyfikującą środowisko sprawdź uprawnienia, właściwy SHA, izolację, możliwe działania uboczne i dostępność zasobów. Nie przerywaj obliczeń innych osób i nie udostępniaj prywatnych logów. Brak środowiska oznacza `NOT_RUN`.
-
-Zobacz [instalację](installation.md), [wdrożenie](architecture/deployment.md), [wydania](releases.md) i [obsługę incydentów](security/incident-response.md).
-
-## Uruchamianie Python
-
-`python run.py` tworzy lokalne `.venv`, instaluje zależności runtime z przypiętych manifestów (jeżeli są zadeklarowane) i przekazuje argumenty aplikacji. Kolejny start nie instaluje ponownie niezmienionych zależności. W szablonie dostosuj `ENTRY` i `REQUIREMENTS` do aplikacji. Python 3.11+, ewentualnie Git i dostęp do źródeł pakietów, pozostają wymaganiami wstępnymi. Przy awarii napraw przyczynę i ponów start; nie instaluj globalnie. Do czystego odtworzenia użyj nowego checkoutu lub odtwórz wyłącznie lokalne `.venv` po zabezpieczeniu danych.
-
-
-Linux: uruchom `run.sh` dwuklikiem (jeśli menedżer plików wykonuje skrypty) albo `./run.sh` w terminalu. Skrypt ma prawo wykonywania w Git i deleguje do `run.py`; argumenty CLI są przekazywane bez zmian. Jeśli menedżer otwiera tekst, wybierz Uruchom lub uruchom w terminalu.
+Film MP4: `studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>` korzysta z lokalnego FFmpeg (PATH lub `-FFmpegPath`), sprawdza dowód integralności i nie nadpisuje plików. Jest to kodowanie bez dźwięku H.264; sekwencja PNG pozostaje materiałem źródłowym.

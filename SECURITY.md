@@ -1,6 +1,6 @@
 # Bezpieczeństwo i zgłaszanie podatności
 
-**Status: SCAFFOLD / CONTACT_NOT_CONFIGURED.** Właściciel i prywatny kanał raportowania podatności: **REPLACE_CONTACT**. Placeholder **nie jest** działającym adresem, dyżurem ani obietnicą odpowiedzi. Zanim aplikacja przyjmie zewnętrznych użytkowników lub dane, skonfiguruj realny, prywatny kanał i zweryfikuj jego obsługę.
+**Status: SCAFFOLD / CONTACT_NOT_CONFIGURED.** Właściciel: Mateusz Pomianek. Prywatny kanał raportowania podatności nie jest jeszcze skonfigurowany; nie publikuj szczegółów podatności w Issues. Zanim aplikacja przyjmie zewnętrznych użytkowników lub dane, skonfiguruj realny, prywatny kanał i zweryfikuj jego obsługę.
 
 ## Jak zgłaszać problem
 

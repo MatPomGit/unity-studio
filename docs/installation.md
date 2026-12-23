@@ -1,5 +1,5 @@
 # Instalacja
 
-Uzupełnij **po** wdrożeniu konkretnego stosu technologicznego. Opisz wymagania systemu, instrukcję środowiska izolowanego, sposób użycia stabilnego wydania i sprawdzenie checksum.
-Przykłady mają używać przypiętej wersji, tagu lub SHA, nie przypadkowego HEAD.
-Zależności nie są instalowane automatycznie podczas walidacji szablonu.
+Unity Hub, Editor 6000.7.0f1, Git for Windows, aktywna licencja Unity oraz zgodny sterownik GPU. Zobacz [README](../README.md) i [runbook](runbook.md). `studio.ps1` automatyzuje lokalny import i weryfikuje kod wyjścia; nie pobiera ani nie kupuje licencji/SDK bez decyzji użytkownika. Niestandardowa instalacja: `-UnityEditorPath C:\...\Unity.exe`. Pierwszy import wymaga dostępu do oficjalnych pakietów Unity i GitHub. Zapisany przez Editor `Packages/packages-lock.json` należy zatwierdzić po pierwszym rzeczywistym imporcie.
+
+Po pierwszym rzeczywistym imporcie zatwierdź przez PR plik lock, metadane `.meta` oraz potrzebne wygenerowane zasoby i ustawienia projektu. Nie zapisuj cache ani gotowych nagrań.

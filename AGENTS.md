@@ -71,7 +71,7 @@ Przeczytaj lokalne `AGENTS.md` **tylko dla profili rzeczywiście objętych zadan
 
 ## Struktura, architektura i postęp
 
-Zachowaj `src/`, `tests/`, `scripts/`, `docs/`, `site/` i `.github/`; kod produkcyjny umieszczaj w `src/desktop/`, `src/android/`, `src/web/` (jedna stała gałąź `main`, tylko potrzebne platformy; `src/common/` opcjonalnie), testy w tests, narzędzia pomocnicze w scripts, dokumentację techniczną w docs, wyłącznie zatwierdzone materiały publiczne w site. Konfigurację przechowuj w config, bez powielania i pustych katalogów. Nie twórz BACKLOG.md, TODO.md ani CONTRIBUTING.md.
+Zachowaj `Assets/Studio`, `Packages/`, `ProjectSettings/`, `tests/`, `scripts/`, `docs/`, `site/` i `.github/`; kod Unity umieszczaj w `Assets/Studio` (jedna stała gałąź `main`, tylko potrzebne moduły), testy w tests, narzędzia pomocnicze w scripts, dokumentację techniczną w docs, wyłącznie zatwierdzone materiały publiczne w site. Konfigurację przechowuj w config, bez powielania i pustych katalogów. Nie twórz BACKLOG.md, TODO.md ani CONTRIBUTING.md.
 
 Przed zadaniem przeczytaj README.md, ARCHITECTURE.md, ROADMAP.md i PROJECT_STATE.yaml. Wybierz istniejące Issue/PR według najwcześniejszego nieukończonego etapu M0–M7, z uwzględnieniem pilnych usterek i zależności. Nie twórz nowych zadań, jeśli istnieją równoważne. ROADMAP zawiera kryteria, Issues zadania, Milestones wydania, PROJECT_STATE stan operacyjny, CHANGELOG zmiany użytkowe.
 
@@ -81,6 +81,6 @@ Jeśli GUI jest potrzebne, twórz prosty, surowy interfejs: standardowe kontrolk
 
 Zaznacz ROADMAP tylko po weryfikacji z dowodem; cofaj nieaktualne oznaczenia. Przed zakończeniem uruchom roadmap_progress.py, walidatory i testy. Respektuj limity dokumentacji oraz teksty prawne.
 
-Python: `run.py` tworzy `.venv`, instaluje przypięte zależności przy pierwszym starcie lub zmianie manifestu. Bez globalnego pip, sudo i kosztów; błąd blokuje start. Dostarcz wykonywalny `run.sh` do dwukliku; domyślnie GUI, jeśli istnieje. SDK/sterowniki są wymaganiami systemowymi; inne technologie: analogiczna izolacja.
+Unity: `studio.ps1` sprawdza instalację i wykonuje import przez Editor, bez kopiowania bibliotek. Python służy wyłącznie do walidacji repozytorium w lokalnym venv. Nie instaluj globalnie ani bez zgody na koszty.
 
 Rzeczywista aparatura: `MatPomGit/devices` jako kanon; [kontrakt](docs/hardware.md).
