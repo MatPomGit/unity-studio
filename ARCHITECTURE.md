@@ -9,3 +9,5 @@ Generator tworzy `MaterialStudy.scenetemplate` przez SceneTemplateService. Sceny
 ModelIntake należy do lib-assets; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/PreparedModels. Nie duplikuje importera ani standardu.
 
 Lib-landskape odpowiada za fikcyjne krajobrazy dekoracyjne i zapis nowych scen. Studio uruchamia jego polecenie GenerateLandscape, bez kopiowania generatora.
+
+Lib-vfx generuje niezależne, artystyczne prefaby efektów i scenę pokazową. Studio włącza pakiet przez dokładny commit i wywołuje GenerateVfx bez kopiowania kodu.

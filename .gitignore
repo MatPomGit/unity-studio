@@ -50,3 +50,7 @@ renders/
 # Generated landscape scenes remain local until reviewed and curated.
 /Assets/GeneratedLandscapes/
 /Assets/GeneratedLandscapes.meta
+
+# Generated VFX, like renders, remain local until reviewed.
+/Assets/GeneratedVfx/
+/Assets/GeneratedVfx.meta

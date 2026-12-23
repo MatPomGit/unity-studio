@@ -19,3 +19,5 @@ Film MP4: `studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>` k
 Modele z lib-assets: skopiuj pliki wraz z teksturami do Assets/ModelInbox, uruchom `studio.ps1 -Action PrepareModels` przy zamkniętym Editorze. W GUI użyj Tools > Assets > Prepare Selection/Inbox. Sprawdź każdy intake.json, skalę i materiały. Model źródłowy pozostaje nietknięty. Używaj wyłącznie materiałów z prawami do wykorzystania; oba katalogi lokalne.
 
 Krajobraz: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateLandscape`. Jeżeli masz własny LandscapePreset, wskaż go przez `-LandscapePreset Assets/Example.asset`. Wygenerowany katalog i ścieżka sceny pojawią się w logu Editor. Dostosuj kadr, materiały i roślinność; nie zastępuj rzeczywistego odbioru jakości samym wynikiem generowania.
+
+Efekty filmowe: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateVfx` z opcjonalnym `-VfxPreset Assets/Example.asset`. Otwórz scenę wskazaną w logu, ustaw własne ujęcie i zweryfikuj jakość. Zasoby służą wyłącznie dekoracjom artystycznym; nie modelują zdarzeń fizycznych.

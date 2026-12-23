@@ -17,8 +17,9 @@ class StudioTests(unittest.TestCase):
 
         self.assertRegex(manifest['com.matpom.assets'], r'^https://github\.com/MatPomGit/lib-assets\.git\?path=/Packages/com\.matpom\.assets#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landskape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
+        self.assertRegex(manifest['com.matpom.vfx'], r'^https://github\.com/MatPomGit/lib-vfx\.git\?path=/Packages/com\.matpom\.vfx#[0-9a-f]{40}$')
         self.assertCountEqual(json.loads((ROOT / 'Packages/manifest.json').read_text())['testables'],
-                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape'])
+                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape', 'com.matpom.vfx'])
 
     def test_model_intake_is_local_and_batch_callable(self):
         script = (ROOT / 'studio.ps1').read_text()
@@ -34,6 +35,13 @@ class StudioTests(unittest.TestCase):
         self.assertIn('MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine', script)
         self.assertIn('-landscapePreset', script)
         self.assertIn('/Assets/GeneratedLandscapes/', (ROOT / '.gitignore').read_text())
+
+    def test_vfx_batch_action_is_local(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        self.assertIn("'GenerateVfx'", script)
+        self.assertIn('MatPom.Vfx.Editor.VfxBuilder.GenerateFromCommandLine', script)
+        self.assertIn('-vfxPreset', script)
+        self.assertIn('/Assets/GeneratedVfx/', (ROOT / '.gitignore').read_text())
 
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()

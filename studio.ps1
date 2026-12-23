@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','GenerateLandscape','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','GenerateLandscape','GenerateVfx','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
-    [string]$LandscapePreset
+    [string]$LandscapePreset,
+    [string]$VfxPreset
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -78,18 +79,25 @@ function Invoke-EditorJob([string]$method, [string]$extra = '') {
     $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
     if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
 }
-if ($Action -eq 'GenerateLandscape') {
-    $extra = ''
-    if ($LandscapePreset) {
-        $preset = $LandscapePreset.Replace('\', '/')
-        if ($preset -notmatch '^Assets/[A-Za-z0-9_./ -]+[.]asset$' -or ($preset.Split('/') -contains '..') -or
-            -not (Test-Path -LiteralPath (Join-Path $root $preset) -PathType Leaf)) {
-            throw 'LandscapePreset must be an existing project-relative Assets/...asset path.'
-        }
-        $extra = '-landscapePreset "' + $preset + '"'
+function Get-PresetArguments([string]$path, [string]$flag) {
+    if (-not $path) { return '' }
+    $preset = $path.Replace('\', '/')
+    if ($preset -notmatch '^Assets/[A-Za-z0-9_./ -]+[.]asset$' -or ($preset.Split('/') -contains '..') -or
+        -not (Test-Path -LiteralPath (Join-Path $root $preset) -PathType Leaf)) {
+        throw 'Preset must be an existing project-relative Assets/...asset path.'
     }
+    return $flag + ' "' + $preset + '"'
+}
+if ($Action -eq 'GenerateLandscape') {
+    $extra = Get-PresetArguments $LandscapePreset '-landscapePreset'
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
     Invoke-EditorJob 'MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine' $extra
+    return
+}
+if ($Action -eq 'GenerateVfx') {
+    $extra = Get-PresetArguments $VfxPreset '-vfxPreset'
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+    Invoke-EditorJob 'MatPom.Vfx.Editor.VfxBuilder.GenerateFromCommandLine' $extra
     return
 }
 if ($Action -eq 'PrepareModels') {

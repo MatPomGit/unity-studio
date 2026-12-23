@@ -10,6 +10,8 @@
 
 - Generator fikcyjnych krajobrazów z lib-landskape i akcja GenerateLandscape.
 
+- Presety efektów wizualnych z lib-vfx i akcja GenerateVfx.
+
 ## 0.1.0
 
 Początkowa struktura projektu.
