@@ -6,7 +6,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = re.compile(r"https://github\.com/MatPomGit/(lib-[a-z0-9-]+)\.git\?path=/Packages/(com\.matpom\.[a-z]+)#([0-9a-f]{40})")
+PIN = re.compile(r"https://github\.com/MatPomGit/(lib-[a-z0-9-]+)\.git\?path=/Packages/(com\.matpom\.[a-z0-9.-]+)#([0-9a-f]{40})")
 VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?")
 
 def unique_object(pairs):
