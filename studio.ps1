@@ -75,6 +75,7 @@ function Invoke-UpmValidation([switch]$RequireLock) {
     $validator = Join-Path $root 'scripts/validate_upm.py'
     $validatorArgs = @($validator, '--root', $root)
     if ($RequireLock) { $validatorArgs += '--require-lock' }
+    else { $validatorArgs += '--manifest-only' }
     & $launcher.Source @validatorArgs
     if ($LASTEXITCODE -ne 0) { throw 'UPM validation failed. See JSON diagnostics above.' }
 }
