@@ -84,6 +84,63 @@ class LibraryScaffoldTests(unittest.TestCase):
         package = self.generate() / "Packages/com.matpom.future-tools/package.json"
         self.assertEqual(json.loads(package.read_text(encoding="utf-8"))["unity"], "6000.8")
 
+    def make_template(self):
+        template = self.root / "template"
+        files = {
+            "config/component.json": json.dumps({"schema_version": 1, "type": "lib", "template_version": "1.0.0"}),
+            "config/api.json": json.dumps({"name": "REPLACE_PACKAGE_ID"}),
+            ".github/workflows/ci.yml": "name: Scaffold CI\n",
+            "CITATION.cff": 'title: "REPLACE_LIB_TITLE"\nauthors:\n  - family-names: Pomianek\n',
+            "PROJECT_STATE.yaml": "component_id: REPLACE_COMPONENT_ID\nowner: REPLACE_OWNER\nupdated: null\nevidence_status: not_run\n",
+            "README.md": "# REPLACE_LIB_TITLE\n",
+            "mkdocs.yml": 'site_name: "Biblioteka"\n',
+            "ROADMAP.md": "# Canonical roadmap\n",
+            "docs/profiles/unity/README.md": "Unity\n",
+            "docs/profiles/python/README.md": "Python\n",
+            "SECURITY.md": "REPLACE_CONTACT\n",
+            "config/release-gate.json": '{"tests_executed": false}\n',
+            ".git/config": "not copied\n",
+        }
+        for relative, data in files.items():
+            path = template / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(data, encoding="utf-8")
+        return template
+
+    def test_template_integration(self):
+        template = self.make_template()
+        target = generate("future-tools", self.destination, "Tools", self.studio, template)
+        contract = json.loads((target / "config/component.json").read_text(encoding="utf-8"))
+        self.assertEqual(contract["component_id"], "lib-future-tools")
+        self.assertEqual(contract["package_identifier"], "com.matpom.future-tools")
+        self.assertEqual(contract["template_version"], "1.0.0")
+        self.assertEqual(contract["release_status"], "scaffold")
+        self.assertEqual(json.loads((target / "config/api.json").read_text(encoding="utf-8"))["name"], "com.matpom.future-tools")
+        for relative in ("CITATION.cff", "PROJECT_STATE.yaml", "README.md"):
+            self.assertNotIn("REPLACE_", (target / relative).read_text(encoding="utf-8"))
+        self.assertIn("evidence_status: not_run", (target / "PROJECT_STATE.yaml").read_text(encoding="utf-8"))
+        for relative in (".github/workflows/ci.yml", "ROADMAP.md", "SECURITY.md", "config/release-gate.json"):
+            self.assertEqual((target / relative).read_bytes(), (template / relative).read_bytes())
+        self.assertTrue((target / "docs/profiles/unity").is_dir())
+        self.assertFalse((target / "docs/profiles/python").exists())
+        self.assertTrue((template / "docs/profiles/python").is_dir())
+        self.assertFalse((target / ".git").exists())
+
+    def test_template_unresolved_identity_rejected(self):
+        template = self.make_template()
+        with (template / "README.md").open("a", encoding="utf-8") as handle:
+            handle.write("REPLACE_UNKNOWN")
+        with self.assertRaisesRegex(ValueError, "Unresolved identity placeholder"):
+            generate("future-tools", self.destination, "Tools", self.studio, template)
+        self.assertEqual(list(self.destination.iterdir()), [])
+
+    def test_template_missing_ci_rejected(self):
+        template = self.make_template()
+        (template / ".github/workflows/ci.yml").unlink()
+        with self.assertRaisesRegex(ValueError, "Template CI missing"):
+            generate("future-tools", self.destination, "Tools", self.studio, template)
+        self.assertEqual(list(self.destination.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()
