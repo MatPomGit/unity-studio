@@ -31,3 +31,36 @@ obj/
 node_modules/
 
 # Carefully review additional platform-specific ignores; never ignore required lockfiles.
+UserSettings/
+.vs/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.unityproj
+Recordings/
+renders/
+
+# Imported third-party models and automatic intake outputs remain local.
+/Assets/ModelInbox/
+/Assets/ModelInbox.meta
+/Assets/PreparedModels/
+/Assets/PreparedModels.meta
+
+# Generated landscape scenes remain local until reviewed and curated.
+/Assets/GeneratedLandscapes/
+/Assets/GeneratedLandscapes.meta
+
+# Generated VFX, like renders, remain local until reviewed.
+/Assets/GeneratedVfx/
+/Assets/GeneratedVfx.meta
+
+# Imported characters and generated catalogs remain local until reviewed.
+/Assets/CharacterInbox/
+/Assets/CharacterInbox.meta
+/Assets/PreparedCharacters/
+/Assets/PreparedCharacters.meta
+
+# Generated materials and palette remain local until reviewed.
+/Assets/GeneratedMaterials/
+/Assets/GeneratedMaterials.meta

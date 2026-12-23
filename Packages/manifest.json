@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "com.unity.recorder": "5.1.8",
+    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#fbe6ec918037c027b2df2ad57a0f4027870a693c",
+    "com.matpom.assets": "https://github.com/MatPomGit/lib-assets.git?path=/Packages/com.matpom.assets#6d17c89c5dd13c3d450413b0652176551e5cc2a4",
+    "com.matpom.landscape": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#1a70d7eee215b22b2bed517ed386fc4f49658032",
+    "com.matpom.vfx": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#45f8203babb6165defb1c9c8bd998961a7177c18",
+    "com.matpom.characters": "https://github.com/MatPomGit/lib-characters.git?path=/Packages/com.matpom.characters#72427ce07a49117d4140527497f5788bad41214b",
+    "com.matpom.materials": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#0c3efba49638c4df0f5db904a3f4665649b2bc04"
+  },
+  "enableLockFile": true,
+  "testables": [
+    "com.matpom.cinematic",
+    "com.matpom.assets",
+    "com.matpom.landscape",
+    "com.matpom.vfx",
+    "com.matpom.characters",
+    "com.matpom.materials"
+  ]
+}

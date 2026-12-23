@@ -35,7 +35,7 @@ class RoadmapTests(unittest.TestCase):
             summarize(self.body.replace("M0.2 ", "M0.1 "))
 
     def test_layout(self):
-        for name in (".github", "docs", "scripts", "site", "src", "tests"):
+        for name in (".github", "docs", "scripts", "site", "Assets", "Packages", "ProjectSettings", "tests"):
             self.assertTrue((ROOT / name).is_dir(), name)
         for name in ("AGENTS.md", "ROADMAP.md", "CHANGELOG.md", "README.md", "LICENSE"):
             self.assertTrue((ROOT / name).is_file(), name)

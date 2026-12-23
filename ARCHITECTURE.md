@@ -1,27 +1,17 @@
-# Architektura aplikacji
+# Architektura
 
-**Stan: SCAFFOLD / NOT_DEFINED.** Szablon nie zawiera gotowego produktu. Referencyjne CLI generuje dane syntetyczne i nie jest adapterem sprzętowym.
+`Assets/Studio/Editor` generuje zasoby z API Unity, bez ręcznie tworzonego YAML. `Assets/Studio/Runtime` zawiera wyłącznie powiązanie zapisanego klipu z PlayableDirector neutralnego przykładu. Użytkownik tworzy sceny i materiały w `Assets/Studio`. `Packages/manifest.json` to deklaracja wersji pakietów; Unity sam zapisuje `packages-lock.json`. `ProjectSettings/ProjectVersion.txt` określa wersję wymaganej instalacji. `studio.ps1` prowadzi instalację lokalną i test importu.
 
-## Kontekst i cel
+`lib-cinematic` jest właścicielem mechanizmu profili i nagrań. Studio jest właścicielem parametrów czterech zasobów URP i treści scen; nie duplikuje algorytmów biblioteki. Nie potrzebuje serwera, konta chmurowego ani aplikacji wykonywalnej poza Editorem. `renders/` i `outputs/` są lokalne.
 
-Po utworzeniu `app-*` opisz rzeczywistego użytkownika, najważniejszy przypadek użycia, ograniczenia systemu i odpowiedzialność repozytorium. Zapisz konkretne systemy zewnętrzne i interfejsy tylko po ich wdrożeniu lub jednoznacznie oznacz je jako planowane.
+Generator tworzy `MaterialStudy.scenetemplate` przez SceneTemplateService. Sceny można duplikować lub tworzyć przez Scene Templates Unity. Kamera demonstracyjna ma daleką płaszczyznę 8000 m; jednostka Unity odpowiada metrowi. Własne sceny korzystają z LOD Group, wypiekanych lub wspieranych przez URP technik GI, terrain i typowych materiałów PBR. Funkcje eksperymentalne i sprzętowe wymagają oddzielnej weryfikacji. Nie narzucamy niestandardowego renderera.
 
-## Kanoniczne granice
+ModelIntake należy do lib-assets; Studio przygotowuje modele poleceniem PrepareModels i przechowuje wyniki lokalnie w Assets/PreparedModels. Nie duplikuje importera ani standardu.
 
-- **Source of truth:** to repozytorium posiada kod aplikacji i publiczne kontrakty.
-- **Upstream:** zależności muszą mieć wersjonowane wydania, lockfile lub przypięty SHA/digest, w zakresie obsługiwanym przez dany ekosystem.
-- **Downstream:** `msc-*` i inne odbiorniki korzystają ze stabilnego wydania lub ustalonego SHA, a nie z kopii źródła.
-- **Platformy:** jedna stała gałąź `main`; kod w `src/desktop/`, `src/android/`, `src/web/` zależnie od potrzeb; `src/common/` opcjonalnie.
-- **Moduły:** adaptery sprzętowe, UI/rendering, I/O i logika domenowa są rozdzielane, gdy powstają takie komponenty.
-- **Dane:** eksport jest wersjonowany przez [config/events.schema.json](config/events.schema.json), a faktyczne przepływy wymagają oceny prywatności.
-- **Odtwarzalność:** dokumentuj środowisko, konfigurację, jednostki, zależności oraz wynik rzeczywistych testów.
+Lib-landskape odpowiada za fikcyjne krajobrazy dekoracyjne i zapis nowych scen. Studio uruchamia jego polecenie GenerateLandscape, bez kopiowania generatora.
 
-## Dokumentacja powiązana
+Lib-vfx generuje niezależne, artystyczne prefaby efektów i scenę pokazową. Studio włącza pakiet przez dokładny commit i wywołuje GenerateVfx bez kopiowania kodu.
 
-Szczegółowe źródła prawdy: [komponenty](docs/architecture/components.md), [przepływy danych](docs/architecture/data-flow.md), [topologia](docs/architecture/deployment.md), [model zagrożeń](docs/security/threat-model.md) i [ADR](docs/adr/README.md). Właściciel kontraktu i decyzje nie powinny być powielane w wielu dokumentach.
+Lib-characters kwalifikuje humanoidalne Avatary i klipy; oddzielnie od ogólnego importu modeli lib-assets. Studio integruje jego polecenie PrepareCharacters bez kopiowania kodu.
 
-**Przy pierwszej implementacji:** zastąp stan `NOT_DEFINED` diagramem aktualnych granic (np. C4 Context/Container), opisz rzeczywiste komponenty i ich źródła, wskaż kontrakty i testy. Nie przedstawiaj planu jako działającego środowiska. Zmiany architektury i dokumentacji wprowadzaj w tym samym PR. Limity: [standard dokumentacji](docs/documentation.md).
-
-## Minimalny opis docelowy
-
-Utrzymuj cel, granice, tabelę rzeczywistych modułów z lokalizacją w `src/`, kontrakty i zależności, prosty diagram przepływu (tekst lub Mermaid), platformy, wdrożenie i ograniczenia. Rozdziel plan od implementacji i odsyłaj do `docs/architecture/` oraz ADR. Przy zmianie architektury aktualizuj dokument w tym samym PR i wskaż testy kontraktów. Nie twórz warstw bez potrzeby. Limit: 12 000 znaków Unicode.
+Lib-materials odpowiada za wspólne dekoracyjne materiały URP Lit, nie za parametry fizyczne. Studio uruchamia akcję GenerateMaterials i korzysta z przygotowanej palety.

@@ -32,7 +32,7 @@ python -m pip check
 python -m unittest discover -s tests -v
 ```
 
-Instalację zależności walidatora wykonuj tylko w dozwolonym, izolowanym środowisku. Dla docelowego projektu dodaj test uruchomienia rzeczywistej aplikacji, instalacji, integracji i kompatybilności z wymaganymi wersjami. `src/desktop/example_cli.py` i `tests/fixtures/event.synthetic.json` są **tylko danymi syntetycznymi** i nie zastępują badań na aparaturze.
+Instalację zależności walidatora wykonuj tylko w dozwolonym, izolowanym środowisku. Dla docelowego projektu dodaj test uruchomienia rzeczywistej aplikacji, instalacji, integracji i kompatybilności z wymaganymi wersjami. Testy statyczne nie zastępują rzeczywistego importu Unity, prób nagrania i odbioru GPU.
 
 Zapisz pełne SHA, polecenie, system/runtime, wynik, identyfikator uruchomienia, istotne ograniczenia oraz stan każdej kontroli. Nie sklejaj stanów `NOT_RUN`, `UNAVAILABLE` i `PASS`. Po każdej zmianie HEAD sprawdź, które dowody są już nieaktualne, i ponów odpowiednie kontrole.
 

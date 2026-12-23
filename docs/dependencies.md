@@ -1,6 +1,3 @@
-# Zależności i łańcuch dostaw
+# Zależności
 
-Zapisz każdy runtime, SDK, manager pakietów, licencję, pakiet i przypiętą wersję/SHA/digest. Plik blokady odpowiedni do platformy jest częścią projektu produkcyjnego.
-Repozytoria prywatne i Github Packages mają odrębne reguły uwierzytelniania. Dostęp GitHub App do kodu nie oznacza automatycznego dostępu do prywatnych pakietów.
-Repozytoria nadrzędne `arc-*` powinny odczytywać zdalny HEAD każdej zależności w trybie audytu bieżącego, ale odtwarzać badanie `msc-*` na historycznie przypiętych wersjach.
-Wymagana osobna weryfikacja licencji SDK, modeli i assetów, także Unity oraz rozszerzeń natywnych.
+Unity 6000.7.0f1, URP 17.7.0 i Recorder 5.1.8; biblioteki lib-cinematic, lib-assets, lib-landskape, lib-vfx, lib-characters i lib-materials przez dokładne commity UPM. Cinemachine i Timeline są pakietami core przypisanymi wersji Unity 6.7; pierwszy import sprawdza ich rejestrację, a brak sygnalizuje z instrukcją włączenia w Package Manager. Aktualizacja wyłącznie po testach i przeglądzie pliku lock wygenerowanego przez Unity. [Informacja Unity 6.7](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/packages-all/pack-core), [Recorder](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/packages-all/pack-safe/com-unity-recorder).

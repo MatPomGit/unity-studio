@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
         if (ROOT / "examples").exists():
             self.assertTrue(any(p.is_file() and p.name not in {"README.md", ".gitkeep"} for p in (ROOT / "examples").rglob("*")))
         self.assertTrue((ROOT / "site/index.md").is_file())
-        self.assertTrue((ROOT / "config/events.schema.json").is_file())
+        self.assertTrue((ROOT / "Packages/manifest.json").is_file())
         self.assertIn("site_dir: build/site", (ROOT / "mkdocs.yml").read_text())
 
 if __name__ == "__main__":

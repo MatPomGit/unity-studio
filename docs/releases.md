@@ -11,7 +11,7 @@
 
 ## 2. Bramki jakości i bezpieczeństwa
 
-**R1 — definicja produktu:** aplikacja ma rzeczywistą implementację, uruchamialny instalator/CLI, instrukcję użycia, licencję z prawami dystrybucji, zweryfikowaną obsługę danych i kontakt bezpieczeństwa. Szkielet `src/desktop/example_cli.py` z danymi syntetycznymi nie wystarcza.
+**R1 — definicja produktu:** aplikacja ma rzeczywistą implementację, uruchamialny instalator/CLI, instrukcję użycia, licencję z prawami dystrybucji, zweryfikowaną obsługę danych i kontakt bezpieczeństwa. Testy statyczne nie zastępują faktycznego importu i nagrania w Unity.
 
 **R2 — dowody techniczne:** pełny test unit/contract/integration, uruchomienie z czystej instalacji, kompatybilność platform, skan zależności i licencji, kontrola prywatności, krytyczne testy negatywne oraz test artefaktu wynikowego. Testy muszą dotyczyć exact SHA i **tej samej wersji pakietu, która zostanie opublikowana**. Wymagane obowiązkowe CI i odpowiednia, niezależna recenzja PR; jeżeli ruleset nie wymusza testów/review, oznacz **GATE_UNENFORCED**, a nie „zatwierdzone”.
 

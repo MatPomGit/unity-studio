@@ -1,18 +1,27 @@
-# Instrukcja operacyjna (runbook)
+# Praca w studio
 
-**Stan: NOT_CONFIGURED.** Ten plik nie opisuje działającego serwisu ani dostępu do hosta.
+1. `powershell -NoProfile -File .\studio.ps1 -Action Open`.
+2. Otwórz scenę MaterialStudy, sprawdź profil Draft i kadr. Utwórz nową scenę lub zapisz kopię przykładu pod inną nazwą; nie modyfikuj animacji demonstracyjnej podczas nagrywania własnej Timeline.
+3. Pracuj w Draft, potem LookDev. Dla krajobrazu włącz natywne LOD Group, Terrain i testuj cienie oraz clipping na docelowych ujęciach; nie zwiększaj zasięgu cieni do zasięgu kamery bez pomiaru GPU.
+4. W oknie `Tools > Cinematic > Studio` wskaż gotową kolejkę `Assets/Studio/Settings/DemoQueue.asset` lub utwórz własną. Film: np. 3840 × 2160, 30 fps. Photo: pojedyncza klatka w wyższej rozdzielczości. Zapisuj lokalnie, preferuj sekwencje PNG i składaj film po nagraniu. Recorder wymaga aktywnej sceny/play mode. Nie nagrywaj w trybie `-nographics`.
+5. Porównaj pliki z zakresem klatek, sprawdź obraz, ewentualne braki i czas. Przełącz z powrotem do Draft przed edycją. Materiały sceny pozostają wspólne. PNG jest jedynym automatycznym formatem sekwencji obecnego MVP.
 
-## Po pierwszym uruchomieniu aplikacji
+`-Action Test` uruchamia import i weryfikację zasobów bez modyfikacji istniejących. Kiedy Unity nie startuje, otwórz log z `outputs/`, sprawdź wersję Editora, licencję i rozwiązywanie pakietów. Nie wyłączaj zabezpieczeń pakietów. Wszelkie dodatkowe integracje wymagają osobnego odbioru.
 
-Podaj zweryfikowane polecenia instalacji, uruchomienia i zatrzymania **jedynie na posiadanym lub zatwierdzonym środowisku**, identyfikator wersji, porty i logi bez danych wrażliwych. Opisz kryteria zdrowia aplikacji, typowe objawy usterek, diagnostykę tylko do odczytu, sposób backupu/odtworzenia, rollback, aktualizację zależności i właściciela kontaktu. Jeśli program jest aplikacją lokalną, nie twórz fikcyjnej procedury usługi systemowej.
+Film MP4: `studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>` korzysta z lokalnego FFmpeg (PATH lub `-FFmpegPath`), sprawdza dowód integralności i nie nadpisuje plików. Jest to kodowanie bez dźwięku H.264; sekwencja PNG pozostaje materiałem źródłowym.
 
-Przed każdą operacją modyfikującą środowisko sprawdź uprawnienia, właściwy SHA, izolację, możliwe działania uboczne i dostępność zasobów. Nie przerywaj obliczeń innych osób i nie udostępniaj prywatnych logów. Brak środowiska oznacza `NOT_RUN`.
+## Dodatkowe techniki URP (nie są automatycznie skonfigurowane)
 
-Zobacz [instalację](installation.md), [wdrożenie](architecture/deployment.md), [wydania](releases.md) i [obsługę incydentów](security/incident-response.md).
+1. `Tools > Studio > Film Renderer Settings` lub `Photo Renderer Settings` otwiera odpowiedni Universal Renderer. Dodaj Screen Space Ambient Occlusion (jeśli w danej wersji dostępne, wybierz GTAO), Screen Space Reflection. Dostosuj Volume Override SSR. Nie dodawaj ich do Draft.
+2. Surface Cache GI wymaga wyłączenia Static Batching, ustawienia Default Mesh Buffer Target na Raw w Graphics, dodania Renderer Feature oraz Global Volume Override Surface Cache Global Illumination. Na DX12 używa sprzętowego śledzenia promieni, jeśli sprzęt i konfiguracja to wspierają; nie jest to path tracing. Nie łącz tej techniki z baked GI. Ustaw ją dla konkretnej produkcji dopiero po ocenie jakości i pamięci GPU.
+3. W filmie zwiększ rozgrzewanie klatek dla technik temporalnych, porównuj cienie i odbicia na klatkach testowych, zapisuj wyniki. Zobacz instrukcje Unity 6.7: [SSR](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/reflection-probes/ssr/ssr-enable), [Surface Cache GI](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/surface-cache-gi/set-up).
 
-## Uruchamianie Python
+Modele z lib-assets: skopiuj pliki wraz z teksturami do Assets/ModelInbox, uruchom `studio.ps1 -Action PrepareModels` przy zamkniętym Editorze. W GUI użyj Tools > Assets > Prepare Selection/Inbox. Sprawdź każdy intake.json, skalę i materiały. Model źródłowy pozostaje nietknięty. Używaj wyłącznie materiałów z prawami do wykorzystania; oba katalogi lokalne.
 
-`python run.py` tworzy lokalne `.venv`, instaluje zależności runtime z przypiętych manifestów (jeżeli są zadeklarowane) i przekazuje argumenty aplikacji. Kolejny start nie instaluje ponownie niezmienionych zależności. W szablonie dostosuj `ENTRY` i `REQUIREMENTS` do aplikacji. Python 3.11+, ewentualnie Git i dostęp do źródeł pakietów, pozostają wymaganiami wstępnymi. Przy awarii napraw przyczynę i ponów start; nie instaluj globalnie. Do czystego odtworzenia użyj nowego checkoutu lub odtwórz wyłącznie lokalne `.venv` po zabezpieczeniu danych.
+Krajobraz: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateLandscape`. Jeżeli masz własny LandscapePreset, wskaż go przez `-LandscapePreset Assets/Example.asset`. Wygenerowany katalog i ścieżka sceny pojawią się w logu Editor. Dostosuj kadr, materiały i roślinność; nie zastępuj rzeczywistego odbioru jakości samym wynikiem generowania.
 
+Efekty filmowe: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateVfx` z opcjonalnym `-VfxPreset Assets/Example.asset`. Otwórz scenę wskazaną w logu, ustaw własne ujęcie i zweryfikuj jakość. Zasoby służą wyłącznie dekoracjom artystycznym; nie modelują zdarzeń fizycznych.
 
-Linux: uruchom `run.sh` dwuklikiem (jeśli menedżer plików wykonuje skrypty) albo `./run.sh` w terminalu. Skrypt ma prawo wykonywania w Git i deleguje do `run.py`; argumenty CLI są przekazywane bez zmian. Jeśli menedżer otwiera tekst, wybierz Uruchom lub uruchom w terminalu.
+Postacie: skopiuj posiadane modele i animacje do Assets/CharacterInbox, zamknij Editor, uruchom `studio.ps1 -Action PrepareCharacters`. Raport kwalifikuje Avatar i istniejące klipy; nie zmienia importera i nie zgaduje kości. Prefaby przygotowuj przez lib-assets; animacje komponuj w Timeline.
+
+Materiały: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateMaterials` z opcjonalnym `-MaterialPreset Assets/Example.asset`. Otwórz scenę wskazaną w logu; użyj utworzonych materiałów w istniejących scenach i zweryfikuj wygląd. Źródłowe tekstury nie są zmieniane.

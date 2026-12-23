@@ -11,7 +11,6 @@
     "CODE_OF_CONDUCT.md": 6000,
     "GOVERNANCE.md": 7000,
     "SUPPORT.md": 6000,
-    "TEMPLATE_SETUP.md": 12000,
     "docs/documentation.md": 9000,
     "docs/index.md": 5000,
     "docs/architecture/README.md": 5000,
@@ -49,9 +48,9 @@
     "site/**/*.md": 6000,
     "NOTICE": 15000,
     "*.md": 10000,
-    "src/**/*.md": 10000,
     "scripts/**/*.md": 10000,
     "tests/**/*.md": 10000,
-    ".github/**/*.md": 10000
+    ".github/**/*.md": 10000,
+    "Assets/**/*.md": 10000
   }
 }

@@ -1,17 +1,5 @@
-# Dokumentacja aplikacji
+# Dokumentacja Unity Studio
 
-To dokumentacja techniczna komponentu, nie opis niezarejestrowanego badania.
-Nie prezentuj stanu `scaffold` jako rozwiązania gotowego do badań.
-
-- [Architektura](architecture/README.md)
-- [Standard i limity dokumentacji](documentation.md)
-- [Model zagrożeń](security/threat-model.md)
-- [Rejestr ADR](adr/README.md)
-- [Runbook](runbook.md)
-- [Instalacja](installation.md)
-- [Kontrakty](contracts.md)
-- [Kompatybilność](compatibility.md)
-- [Zależności i odbiorcy](consumers.md)
-- [Ochrona danych](privacy.md)
-- [Wydania](releases.md)
-- [GitHub Pages](pages.md)
+- [Instalacja](installation.md), [procedura pracy](runbook.md), [testy](testing.md)
+- [Architektura](../ARCHITECTURE.md), [zależności](dependencies.md), [kontrakty](contracts.md)
+- [Zgodność](compatibility.md), [wydania](releases.md), [prywatność](privacy.md)

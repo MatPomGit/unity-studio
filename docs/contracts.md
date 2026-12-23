@@ -1,6 +1,3 @@
-# Interfejsy i eksport danych
+# Kontrakty
 
-Zdefiniuj transport: lokalny plik, CLI, REST/WebSocket/LSL, Bluetooth/USB, UPM lub plugin; nie obiecuj wsparcia bez testów.
-Dla pomiarów ustal monotoniczny timestamp źródłowy i UTC wall-clock, jednostki, układ współrzędnych, status kalibracji, etykietę jakości, identyfikator sesji (pseudonim) i wersję kontraktu.
-Syntetyczny przykład `tests/fixtures/event.synthetic.json` waliduje tylko format, nie działanie sprzętu.
-Nie zapisuj surowych danych osobowych w logach i nie kopiuj kart urządzeń z Research Autopilot.
+Studio nie rejestruje telemetrii uczestników i nie definiuje własnego schematu zdarzeń. Interfejs użytkownika: `studio.ps1`, menu Tools/Studio oraz pakiety lib-cinematic, lib-assets, lib-landskape, lib-vfx, lib-characters i lib-materials. Wyjścia renderowania pozostają lokalne; formaty i kontrola sekwencji należą do biblioteki. Wersjonowanie projektu: config/component.json i CITATION.cff. Wersjonowanie zależności: Packages/manifest.json oraz lock generowany przez Editor.
