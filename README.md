@@ -53,3 +53,15 @@ Panelem `Tools > Studio > Workspace` otwórz GardenStudy lub wybierz osobną sce
 Domyślny GardenStudy korzysta z pięciu neutralnych ustawień referencyjnych barwy, metaliczności i gładkości. Import własnych tekstur zastępuje dostępną paletę domyślną.
 
 `studio.ps1 -Action ImportVisuals -ReferenceProject "C:\ścieżka\do\projektu"` odczytuje wybrane neutralne ustawienia materiałów oraz kopiuje i optymalizuje wybrane tekstury wyłącznie lokalnie. Oryginały nie są zmieniane, nie pobieramy danych z sieci. Po imporcie powstaje nowy workspace, który używa dostępnych materiałów terenu i dekoracji; poprzednie wersje pozostają nienaruszone. Brak plików lub wskaźnik Git LFS nie daje materiału do użycia. Używaj tylko zasobów z prawami do wykorzystania.
+
+## Tworzenie nowych bibliotek UPM
+
+W PowerShell, z katalogu Unity Studio i lokalną kopią kanonicznego [repo-template-lib](https://github.com/MatPomGit/repo-template-lib):
+
+```powershell
+py scripts/create_library.py lighting --destination .. --description "Cinematic lighting tools" --template ../repo-template-lib
+````
+
+Generator tworzy lokalne `lib-lighting/Packages/com.matpom.lighting`, adaptuje kontrakty, cytowanie i stan projektu, zachowuje polityki oraz CI szablonu. Nie nadpisuje istniejących bibliotek, nie publikuje repozytorium i nie rejestruje zależności w Studio. Bez `--template` tworzy jedynie minimalny szkielet UPM.
+
+CI Studio sprawdza generowanie z przypiętej rewizji szablonu i uruchamia jego walidatory. Przed integracją wykonaj rzeczywisty import Unity, testy EditMode i zatwierdź metadane .meta; następnie zarejestruj bibliotekę w Packages/studio-libraries.json oraz przypnij zweryfikowany commit w Packages/manifest.json. Nie traktuj statycznej walidacji jako dowodu kompilacji Unity.
