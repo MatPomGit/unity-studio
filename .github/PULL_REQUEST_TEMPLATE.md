@@ -1,21 +1,28 @@
-## Cel i zakres
-Issue, DoR, kryteria przyjęcia i poziom ryzyka R0-R3. Wskaż wymagane uprawnienia.
+## Powiązane zadanie i zakres
 
-## Dokładny SHA oraz stan bazowy
+* **Issue:** `Closes #` / `Refs #` (usuń niewłaściwe)
+* **HEAD SHA (testowany):** `<pełny lub 7-znakowy SHA>`
+* **Opis zmiany:** krótko opisz, co i dlaczego zostało zmienione.
 
-## Zmiany w kontraktach, API, wersjach lub danych
+## Wyniki weryfikacji
 
-## Testy: rzeczywiste polecenia, środowisko, wyniki i exact HEAD SHA
+Dozwolone statusy: `PASS`, `FAIL`, `SKIPPED`, `UNAVAILABLE`, `NOT_RUN`, `NOT_APPLICABLE`.
 
-## Niezależny review i pozostałe blokujące ustalenia
+| Kontrola | Polecenie / środowisko | Status | Uwagi |
+| --- | --- | --- | --- |
+| Testy EditMode | `tools/studio.ps1` (Unity batchmode) | `NOT_RUN` | |
+| Testy PlayMode | `tools/studio.ps1` (Unity batchmode) | `NOT_RUN` | |
+| Spójność plików `.meta` | kontrola lokalna lub CI | `NOT_RUN` | brak osieroconych lub brakujących par |
+| GitHub Actions (`ci.yml`) | runner CI | `NOT_RUN` | |
 
-## Ograniczenia / NOT_RUN / UNAVAILABLE / SKIPPED
+## Lista kontrolna Unity i architektury
 
-## Ocena bezpieczeństwa, licencji, sprzętu i kosztów
+- [ ] **Spójność `.meta`:** nie usunięto ani nie zmieniono plików `.meta` ręcznie bez odpowiadającego zasobu; nowe pliki w `Assets/Studio/` mają poprawne pary `.meta`.
+- [ ] **Granice `.asmdef`:** zachowano jednokierunkowe zależności (`Runtime`, `Editor`, `Tests/EditMode`, `Tests/PlayMode`).
+- [ ] **Higiena repozytorium:** brak artefaktów `Library/`, `Temp/`, `Logs/`, `Build/` oraz duplikatów stanu (`TODO.md`, `ROADMAP.md`, itp.).
+- [ ] **Zero-spend i prywatność:** brak płatnych pakietów, sekretów i danych wrażliwych; ewentualne zmiany w `Packages/manifest.json` zostały uzasadnione.
+- [ ] **Dokumentacja:** zaktualizowano `CHANGELOG.md` (`Unreleased`) lub `README.md`, jeśli zmiana ma wpływ na użytkownika.
 
-## Merge, release i deployment jako osobne decyzje
+## Uwagi dla recenzenta
 
-## Dokumentacja: architektura / ADR / bezpieczeństwo / limity znaków
-Wskaż aktualizacje lub uzasadnione NOT_APPLICABLE; podaj wynik `python scripts/validate_documentation.py`.
-
-## Definition of Done i plan cofnięcia zmian
+<!-- Wpisz ryzyka, ograniczenia testowe (np. brak walidacji na fizycznym urządzeniu) lub warunek wznowienia w przypadku draftu. -->
