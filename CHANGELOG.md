@@ -12,6 +12,8 @@
 
 - Presety efektów wizualnych z lib-vfx i akcja GenerateVfx.
 
+- Kwalifikacja humanoidów i animacji z lib-characters oraz akcja PrepareCharacters.
+
 ## 0.1.0
 
 Początkowa struktura projektu.

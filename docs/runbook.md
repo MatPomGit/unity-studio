@@ -21,3 +21,5 @@ Modele z lib-assets: skopiuj pliki wraz z teksturami do Assets/ModelInbox, uruch
 Krajobraz: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateLandscape`. Jeżeli masz własny LandscapePreset, wskaż go przez `-LandscapePreset Assets/Example.asset`. Wygenerowany katalog i ścieżka sceny pojawią się w logu Editor. Dostosuj kadr, materiały i roślinność; nie zastępuj rzeczywistego odbioru jakości samym wynikiem generowania.
 
 Efekty filmowe: przy zamkniętym Unity uruchom `studio.ps1 -Action GenerateVfx` z opcjonalnym `-VfxPreset Assets/Example.asset`. Otwórz scenę wskazaną w logu, ustaw własne ujęcie i zweryfikuj jakość. Zasoby służą wyłącznie dekoracjom artystycznym; nie modelują zdarzeń fizycznych.
+
+Postacie: skopiuj posiadane modele i animacje do Assets/CharacterInbox, zamknij Editor, uruchom `studio.ps1 -Action PrepareCharacters`. Raport kwalifikuje Avatar i istniejące klipy; nie zmienia importera i nie zgaduje kości. Prefaby przygotowuj przez lib-assets; animacje komponuj w Timeline.

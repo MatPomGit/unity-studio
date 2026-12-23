@@ -54,3 +54,9 @@ renders/
 # Generated VFX, like renders, remain local until reviewed.
 /Assets/GeneratedVfx/
 /Assets/GeneratedVfx.meta
+
+# Imported characters and generated catalogs remain local until reviewed.
+/Assets/CharacterInbox/
+/Assets/CharacterInbox.meta
+/Assets/PreparedCharacters/
+/Assets/PreparedCharacters.meta

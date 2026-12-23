@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','GenerateLandscape','GenerateVfx','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -98,6 +98,10 @@ if ($Action -eq 'GenerateVfx') {
     $extra = Get-PresetArguments $VfxPreset '-vfxPreset'
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
     Invoke-EditorJob 'MatPom.Vfx.Editor.VfxBuilder.GenerateFromCommandLine' $extra
+    return
+}
+if ($Action -eq 'PrepareCharacters') {
+    Invoke-EditorJob 'MatPom.Characters.Editor.CharacterIntake.PrepareInbox'
     return
 }
 if ($Action -eq 'PrepareModels') {

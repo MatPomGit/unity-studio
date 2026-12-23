@@ -11,7 +11,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Check
 powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode czterech bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
+`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode pięciu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
 ## Praca w studio
 
@@ -39,3 +39,5 @@ Modele 3D (pakiet lib-assets): umieść posiadane modele w `Assets/ModelInbox/`,
 Krajobraz (lib-landskape): `powershell -NoProfile -File .\studio.ps1 -Action GenerateLandscape` tworzy nową scenę z domyślną konfiguracją. Opcjonalnie `-LandscapePreset Assets/Example.asset`. W Unity: Tools > Landscape > Generate Selected. Wygenerowane sceny pozostają lokalne w Assets/GeneratedLandscapes; domyślny krajobraz 2×2 km zawiera podstawową kamerę i światło. Ścieżki, roślinność i woda są opcjonalne i wymagają własnych materiałów lub prefabów. [Dokumentacja](https://github.com/MatPomGit/lib-landskape).
 
 Efekty filmowe (lib-vfx): `powershell -NoProfile -File .\studio.ps1 -Action GenerateVfx` tworzy scenę pokazową siedmiu artystycznych efektów. Prefaby nie startują samoczynnie i są przeznaczone do ręcznego sterowania w Timeline. Opcjonalnie `-VfxPreset Assets/Example.asset`; w Unity Tools > VFX > Generate Selected. Wygenerowane prefaby i scena pozostają lokalne w Assets/GeneratedVfx. [Dokumentacja](https://github.com/MatPomGit/lib-vfx).
+
+Postacie (lib-characters): umieść własne modele i klipy w Assets/CharacterInbox, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareCharacters`. Raport i katalog referencji do istniejących klipów w Assets/PreparedCharacters. Narzędzie nie tworzy ani nie zgaduje szkieletu; retargeting należy zweryfikować w Animatorze. W Unity: Tools > Characters > Prepare Inbox. [Dokumentacja](https://github.com/MatPomGit/lib-characters).
