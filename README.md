@@ -65,3 +65,15 @@ py scripts/create_library.py lighting --destination .. --description "Cinematic 
 Generator tworzy lokalne `lib-lighting/Packages/com.matpom.lighting`, adaptuje kontrakty, cytowanie i stan projektu, zachowuje polityki oraz CI szablonu. Nie nadpisuje istniejących bibliotek, nie publikuje repozytorium i nie rejestruje zależności w Studio. Bez `--template` tworzy jedynie minimalny szkielet UPM.
 
 CI Studio sprawdza generowanie z przypiętej rewizji szablonu i uruchamia jego walidatory. Przed integracją wykonaj rzeczywisty import Unity, testy EditMode i zatwierdź metadane .meta; następnie zarejestruj bibliotekę w Packages/studio-libraries.json oraz przypnij zweryfikowany commit w Packages/manifest.json. Nie traktuj statycznej walidacji jako dowodu kompilacji Unity.
+
+### Planowanie rejestracji biblioteki
+
+Po utworzeniu i zweryfikowaniu biblioteki można przygotować plan rejestracji:
+
+```powershell
+py scripts/register_library.py com.matpom.lighting --repository lib-lighting --sha <pelny-40-znakowy-SHA>
+````
+
+Polecenie wypisuje JSON z proponowanymi wersjami `studio-libraries.json` i `manifest.json`, w tym wpisem w `testables`. Nie zapisuje plików. Nowy komponent jest opcjonalny; istniejące wpisy nie są nadpisywane. Podaj rzeczywisty SHA po niezależnej weryfikacji pakietu. Aktualna implementacja sprawdza format SHA, nie jego istnienie na GitHub.
+
+Przed zastosowaniem planu sprawdź nazwę i kompatybilność package.json, zakres zmian oraz prawa do dystrybucji. Zmiany wprowadź przez PR, wykonaj import Unity, wygeneruj rzeczywisty lockfile i uruchom `py scripts/validate_upm.py --require-lock` oraz testy EditMode. Nie generuj lockfile ręcznie. Automatyczny zapis i zdalna weryfikacja pozostają odrębnymi etapami rozwoju narzędzia.
