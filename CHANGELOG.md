@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Wersja rozwojowa 0.2.0: wspólny generator workspace, przykładowa scena GardenStudy, paleta, prefab dekoracyjny, manekin z klipem, krajobraz, efekty i kolejki podgląd/film/zdjęcie.
+- Stabilne GUID źródeł C# i wspólny panel Workspace; zachowane lokalne wyniki bez nadpisywania.
+
 - Projekt Unity 6.7 LTS z URP i przypiętą biblioteką lib-cinematic.
 - Generator profili i sceny, neutralna animacja kamery, skrypt Windows.
 - Usunięcie nieużywanego przykładu Python i profili innych platform; dostosowanie dokumentacji i walidacji.

@@ -41,3 +41,5 @@
 
 - [ ] M7.1 Autoryzowane stabilne wydanie z identyfikowalnym artefaktem jest dostępne
 - [ ] M7.2 Odbiorca otwiera świeży klon, nagrywa film i zdjęcie bez ręcznej konfiguracji generatora
+
+Odbiór 0.2.0: czysty import sześciu pakietów, wygenerowanie domyślnego workspace i sprawdzenie powtórzenia, preflight obu kolejek, EditMode oraz próbna sekwencja i zdjęcie. Weryfikacja jakości, rozdzielczości i czasu w rzeczywistym Unity 6.7 na Windows. Żadne z tych kryteriów nie jest potwierdzone przez statyczny CI.

@@ -15,3 +15,5 @@ Lib-vfx generuje niezależne, artystyczne prefaby efektów i scenę pokazową. S
 Lib-characters kwalifikuje humanoidalne Avatary i klipy; oddzielnie od ogólnego importu modeli lib-assets. Studio integruje jego polecenie PrepareCharacters bez kopiowania kodu.
 
 Lib-materials odpowiada za wspólne dekoracyjne materiały URP Lit, nie za parametry fizyczne. Studio uruchamia akcję GenerateMaterials i korzysta z przygotowanej palety.
+
+StudioWorkspace integruje sześć publicznych API przez BuildScene i BuildQueues. Każda biblioteka jest właścicielem swoich zasobów, Workspace kopiuje wyłącznie scenę i TerrainData do odrębnego lokalnego katalogu (wspólne materiały pozostają referencjami). Manifest workspace.json zapisany po preflight; kolejne uruchomienie wykorzystuje istniejący komplet dla tej samej konfiguracji pakietów.

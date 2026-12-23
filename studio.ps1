@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -69,12 +69,14 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
 if ($Action -eq 'Check') {
     Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
+    if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) { Write-Host 'FFmpeg: available' }
+    else { Write-Host 'FFmpeg: optional for MP4 encoding; install locally when needed.' }
     return
 }
 $output = Join-Path $root 'outputs'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 function Invoke-EditorJob([string]$method, [string]$extra = '') {
-    $log = Join-Path $output "$($method.Split('.')[-1]).log"
+    $log = Join-Path $output ($method + '-' + [Guid]::NewGuid().ToString('N') + '.log')
     $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
     if ($extra) { $arguments += " $extra" }
     $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
@@ -115,10 +117,17 @@ if ($Action -eq 'PrepareModels') {
     Invoke-EditorJob 'MatPom.Assets.Editor.ModelIntake.PrepareInbox'
     return
 }
-if ($Action -eq 'Test') {
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Verify'
+if ($Action -eq 'NewWorkspace') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.CreateNewWorkspace'
     return
+}
+if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
+    if ($Action -eq 'Test') {
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
+        $Action = 'EditTests'
+    }
+    if ($Action -eq 'PrepareAll') { return }
 }
 if ($Action -eq 'EditTests') {
     $result = Join-Path $output ('editmode-' + [Guid]::NewGuid().ToString('N') + '.xml')
@@ -127,13 +136,21 @@ if ($Action -eq 'EditTests') {
     $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
     if ($proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
     [xml]$report = Get-Content -LiteralPath $result -Raw
-    if ($report.'test-run'.result -ne 'Passed' -or [int]$report.'test-run'.total -lt 1 -or [int]$report.'test-run'.failed -ne 0) { throw "EditMode test report was not passing: $result" }
+    if ($report.'test-run'.result -ne 'Passed' -or [int]$report.'test-run'.passed -lt 1 -or
+        [int]$report.'test-run'.total -ne [int]$report.'test-run'.passed -or
+        [int]$report.'test-run'.failed -ne 0 -or [int]$report.'test-run'.skipped -ne 0 -or
+        [int]$report.'test-run'.inconclusive -ne 0) { throw "EditMode test report was not passing: $result" }
     Write-Host "EditMode tests passed: $result"
     return
 }
-if ($Action -eq 'Initialize' -or $Action -eq 'Open') {
+if ($Action -eq 'Initialize') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
 }
+if ($Action -eq 'RenderPreview' -or $Action -eq 'RenderFilm') {
+    $method = 'MatPom.Studio.Editor.StudioWorkspace.' + $Action
+    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -executeMethod $method"
+    return
+}
 if ($Action -eq 'Open') {
-    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -openfile `"$(Join-Path $root 'Assets\Studio\Scenes\MaterialStudy.unity')`""
+    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -executeMethod MatPom.Studio.Editor.StudioWorkspace.OpenWorkspace"
 }
