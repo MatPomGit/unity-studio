@@ -1,15 +1,33 @@
-# Polityka GitHub Actions
+# Polityka GitHub Actions — `MatPomGit/unity-studio`
 
-Dla tego publicznego repozytorium Unity Studio **dopuszcza się GitHub-hosted runners** (np. `ubuntu-latest`) do krótkich, bezpiecznych testów `pull_request` i `push`. Nie ma obowiązku używania runnerów lokalnych. Zanim dodasz CI, sprawdź limity, naliczanie kosztów, uprawnienia oraz izolację środowiska; nie ponosimy dodatkowych wydatków bez autoryzacji.
+Dokument określa zasady uruchamiania CI, ochrony gałęzi `main` oraz obsługi niezaufanych `PR` w repozytorium `MatPomGit/unity-studio`. Wersjonowanym źródłem prawdy dla samych kontroli jest `.github/workflows/ci.yml`.
 
-Szablon zawiera `.github/workflows/quality.yml`: w publicznym repo na GitHub-hosted runner uruchamia instalację przypiętych zależności walidatora, `python scripts/validate_repository.py --phase scaffold`, walidację i budowę MkDocs bez publikacji oraz `python -m unittest discover -s tests -v`. Workflow używa wyłącznie uprawnień `contents: read` i nie wydaje pakietów. Dopiero wynik faktycznego uruchomienia można traktować jako dowód PASS.
+## 1. Runnery i zasada zero-spend
 
-Dla niezaufanych PR ustaw `permissions: contents: read` i nie przekazuj sekretów. Nie stosuj uprzywilejowanego `pull_request_target` do wykonywania kodu z forków; nie uruchamiaj niezweryfikowanych zmian na stałych, zaufanych runnerach. Sprzętowe i uprzywilejowane testy wymagają osobnego, autoryzowanego trybu; bez takiego testu status to `NOT_RUN`.
+* W publicznym repozytorium dopuszcza się **GitHub-hosted runners** (np. `ubuntu-latest`) dla krótkich przebiegów `pull_request` i `push` w ramach darmowych limitów.
+* Przed dodaniem lub zmianą workflow zweryfikuj limity, koszty, uprawnienia oraz izolację. Żaden dodatkowy koszt nie jest dopuszczalny bez jawnej zgody właściciela.
+* Publikacja pakietów, wdrożenia oraz publikacja GitHub Pages pozostają osobnymi, jawnie zatwierdzonymi operacjami.
+* Status `PASS` przysługuje wyłącznie po faktycznym wykonaniu kontroli, nie po samym istnieniu pliku YAML.
 
-Wydawanie pakietów i publikacja Pages są osobnymi, jawnie zatwierdzonymi operacjami.
+## 2. Niezaufane `PR` i izolacja
 
-## Wymagana reguła ochrony `main`
+* Dla `PR` z forków i źródeł niezweryfikowanych stosuj `permissions: contents: read` oraz nie przekazuj sekretów.
+* Nie używaj `pull_request_target` do wykonywania kodu z forków.
+* Nie uruchamiaj niezweryfikowanych zmian na stałych, zaufanych runnerach (w tym lokalnych stacjach roboczych).
+* Testy sprzętowe oraz operacje uprzywilejowane wymagają osobnego, autoryzowanego trybu; bez takiego przebiegu oznaczaj je jako `NOT_RUN`.
 
-Przed uznaniem szablonu za gotowy do integracji właściciel musi skonfigurować regułę (Settings → Rules → Rulesets) dla gałęzi domyślnej: **pull request wymagany przed scaleniem**, **minimum jedno zatwierdzenie od innej tożsamości niż autor**, **wymagany status check `Validate scaffold and security`** z workflow `Studio quality`, blokowanie usuwania i non-fast-forward. Należy ograniczyć `bypass_mode=always` do zatwierdzonych wyjątków i unikać samodzielnego omijania kontroli przez automatyzacje. Przed włączeniem required checks potwierdź dokładną nazwę checka i jego dostępność na gałęzi.
+## 3. Reguła ochrony gałęzi `main` (ruleset)
 
-Weryfikacja administracyjna wymaga negatywnego testu odrzuconego scalenia PR z niezaliczonym/niewykonanym CI oraz bez zatwierdzenia. Sam plik YAML, zielony workflow i zatwierdzenie przez tego samego autora **nie są egzekwowaniem ochrony**. Jeśli plan lub uprawnienia uniemożliwiają poprawną konfigurację, odnotuj `GATE_UNENFORCED / HOLD`; nie oznaczaj bramki jako zakończonej. Zmiana ustawień GitHub nie może być zastąpiona commitem w repozytorium.
+W ustawieniach GitHuba (**Settings → Rules → Rulesets**) dla gałęzi `main` utrzymuj:
+
+* wymagany `pull request` przed scaleniem,
+* co najmniej jedno zatwierdzenie od innej tożsamości niż autor zmiany,
+* blokowanie usuwania gałęzi oraz historii non-fast-forward,
+* wymagane status checks zgodne z aktualnymi nazwami w `.github/workflows/ci.yml` (np. `Spójność plików .meta` oraz testy `editmode` / `playmode` po potwierdzeniu ich dostępności na gałęzi),
+* brak `bypass_mode=always` dla automatyzacji.
+
+## 4. Weryfikacja administracyjna
+
+* Sam plik workflow, zielony przebieg ani autorecenzja nie zastępują egzekwowania ochrony przez GitHub.
+* Potwierdź regułę negatywnym testem: próba scalenia `PR` bez zaliczonego CI lub bez wymaganego zatwierdzenia musi zostać odrzucona.
+* Jeśli plan konta lub uprawnienia uniemożliwiają konfigurację bramki, odnotuj `GATE_UNENFORCED / HOLD` w odpowiednim `Issue` (zamiast zamykać temat jako gotowy); zmiana ustawień repozytorium nie wynika z samego commita.
