@@ -1,7 +1,17 @@
-# Never commit study participants' raw data, device telemetry, private identifiers, secrets or cache.
+# Sekrety, dane badawcze, prywatne identyfikatory i cache (nie commitować)
 .env
 .env.*
 !.env.example
+credentials/
+secrets/
+*.pem
+*.key
+data/raw/
+data/processed/
+outputs/
+renders/
+
+# Środowiska Python i cache narzędzi (jeśli używane lokalnie)
 .venv/
 .venv-ci/
 venv/
@@ -10,65 +20,90 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.idea/
-.vscode/
-.DS_Store
+
+# Katalogi generowane przez Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
 build/
 dist/
-/build/
-outputs/
-data/raw/
-data/processed/
-credentials/
-secrets/
-*.pem
-*.key
-Library/
-Temp/
-Logs/
-obj/
+
+# Wyniki testów (zgodne z ci.yml i tools/studio.ps1)
+/test-results/
+/[Tt]est[Rr]esults/
+*.log
+
+# Narzędzia poboczne (jeśli pojawią się lokalnie)
 .gradle/
 node_modules/
 
-# Carefully review additional platform-specific ignores; never ignore required lockfiles.
-UserSettings/
-.vs/
+# Pliki IDE i generowane projekty C# (zachowujemy wymagane pliki lockfile)
+/.vs/
+/.vscode/
+/.idea/
 *.csproj
 *.sln
 *.slnx
-*.user
 *.unityproj
-Recordings/
-renders/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
 
-# Imported third-party models and automatic intake outputs remain local.
+# Paczki i artefakty wyjściowe
+*.apk
+*.aab
+*.unitypackage
+*.app
+sysinfo.txt
+crashlytics-buildid.properties
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db
+
+# --- Lokalne katalogi robocze i wygenerowane w Assets/ ---
+
+# Zaimportowane modele zewnętrzne i wyniki automatycznego przetwarzania
 /Assets/ModelInbox/
 /Assets/ModelInbox.meta
 /Assets/PreparedModels/
 /Assets/PreparedModels.meta
 
-# Generated landscape scenes remain local until reviewed and curated.
+# Wygenerowane sceny krajobrazowe (do czasu przeglądu i kuracji)
 /Assets/GeneratedLandscapes/
 /Assets/GeneratedLandscapes.meta
 
-# Generated VFX, like renders, remain local until reviewed.
+# Wygenerowane efekty VFX
 /Assets/GeneratedVfx/
 /Assets/GeneratedVfx.meta
 
-# Imported characters and generated catalogs remain local until reviewed.
+# Zaimportowane postacie i wygenerowane katalogi
 /Assets/CharacterInbox/
 /Assets/CharacterInbox.meta
 /Assets/PreparedCharacters/
 /Assets/PreparedCharacters.meta
 
-# Generated materials and palette remain local until reviewed.
+# Wygenerowane materiały i palety
 /Assets/GeneratedMaterials/
 /Assets/GeneratedMaterials.meta
 
-# Generated integrated art workspaces are local, not source.
+# Wygenerowane zintegrowane obszary robocze
 /Assets/GeneratedStudio/
 /Assets/GeneratedStudio.meta
 
-# Imported reference visuals remain local; never distribute third-party source files.
+# Zaimportowane grafiki referencyjne (nie dystrybuować plików źródłowych osób trzecich)
 /Assets/GeneratedMaterials/Reference-*/
 /Assets/GeneratedMaterials/Reference-*.meta
