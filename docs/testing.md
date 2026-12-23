@@ -13,3 +13,5 @@ GenerateVfx: odbiór obejmuje czysty import, odtwarzanie efektów i zapis próbn
 PrepareCharacters: import rzeczywistego humanoidalnego modelu i klipu, kontrola stanu Avatar, katalogu i ponownego przygotowania. NOT_RUN.
 
 GenerateMaterials: odbiór obejmuje czysty import, domyślną paletę i własny preset z teksturami, weryfikację materiałów oraz renderowanej sceny. NOT_RUN.
+
+Test zintegrowanego workspace: PrepareAll, powtórzenie bez nowego katalogu, Test (VerifyWorkspace i EditTests), RenderPreview, rzeczywiste 12 PNG i receipt, ponowienie kolejki oraz próbna kontrola uszkodzenia klatki. Film 4K osobno; test GPU i odbiór wizualny nadal NOT_RUN. Nie utożsamiać statycznego CI z kompilacją C#.

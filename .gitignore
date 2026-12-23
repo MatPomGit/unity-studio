@@ -64,3 +64,7 @@ renders/
 # Generated materials and palette remain local until reviewed.
 /Assets/GeneratedMaterials/
 /Assets/GeneratedMaterials.meta
+
+# Generated integrated art workspaces are local, not source.
+/Assets/GeneratedStudio/
+/Assets/GeneratedStudio.meta

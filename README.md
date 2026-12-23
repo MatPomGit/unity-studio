@@ -1,4 +1,4 @@
-# Unity Studio
+# Unity Studio 0.2.0
 
 Szablon studia do przygotowywania animacji, zdjęć i filmów w Unity 6.7 LTS. URP, metry, liniowa przestrzeń barw, prosty interfejs edytora. Nie jest grą ani systemem symulacji.
 
@@ -11,7 +11,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Check
 powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
-`Open` generuje brakujące profile URP i neutralną scenę materiałową i gotowy szablon sceny, otwiera Unity. Powtórzenie nie nadpisuje istniejących scen, materiałów ani profili. `Initialize` przygotowuje zasoby bez otwierania okna, `Test` sprawdza import i obecność zasobów. `EditTests` uruchamia testy NUnit EditMode sześciu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
+`Open` przygotowuje pełny workspace i otwiera Unity ze sceną GardenStudy. Powtórzenie wykorzystuje gotowy workspace dla tej wersji pakietów, nie nadpisuje scen, materiałów ani profili. `PrepareAll` przygotowuje cały workspace bez otwierania okna; `NewWorkspace` generuje osobny zestaw, `Initialize` tylko bazę. `Test` sprawdza import, kolejki i uruchamia testy EditMode. `EditTests` uruchamia testy NUnit EditMode sześciu bibliotek i wymaga niepustego raportu XML. `-UnityEditorPath` pozwala wskazać inną lokalizację tej samej wersji Editora. Nagrania: `renders/`; logi: `outputs/`.
 
 ## Praca w studio
 
@@ -26,7 +26,7 @@ W `Tools > Studio` można przygotować zasoby i otworzyć demonstrację. W `Tool
 | Film | nagranie | 1 / 4 | 1500 m |
 | Photo | stopklatka | 1 / 8 | 2000 m |
 
-Scena zawiera zapisany klip animacji kamery na 10 s, przydzielony do PlayableDirector; nie uruchamia się sam podczas rozgrzewania. Szablon `MaterialStudy.scenetemplate` jest gotowy do powielania. Wspólna korekcja obrazu: ACES i delikatny bloom.
+Scena MaterialStudy zawiera zapisany klip animacji kamery na 10 s, przydzielony do PlayableDirector; nie uruchamia się sam podczas rozgrzewania. Szablon `MaterialStudy.scenetemplate` jest gotowy do powielania. Wspólna korekcja obrazu: ACES i delikatny bloom.
 
 Nagrywanie i narzędzia scen należą do przypiętej biblioteki [lib-cinematic](https://github.com/MatPomGit/lib-cinematic). Unity Recorder umożliwia przechwytywanie ze stałą częstotliwością klatek niezależnie od wydajności podglądu. Kolejne sceny nie wymagają kopiowania kodu.
 
@@ -34,12 +34,16 @@ Status: wdrożono źródła i automatyzację; kompilacja, import pakietów, czas
 
 Po pierwszym rzeczywistym imporcie zatwierdź przez PR plik lock, metadane `.meta` oraz potrzebne wygenerowane zasoby i ustawienia projektu. Nie zapisuj cache ani gotowych nagrań.
 
-Modele 3D (pakiet lib-assets): umieść posiadane modele w `Assets/ModelInbox/`, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareModels`. Gotowe prefaby i raporty w `Assets/PreparedModels/`. Oba katalogi są lokalne. [Wspólny standard modeli 3D](https://github.com/MatPomGit/lib-assets/blob/6d17c89c5dd13c3d450413b0652176551e5cc2a4/docs/models.md).
+Modele 3D (pakiet lib-assets): umieść posiadane modele w `Assets/ModelInbox/`, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareModels`. Gotowe prefaby i raporty w `Assets/PreparedModels/`. Oba katalogi są lokalne. [Wspólny standard modeli 3D](https://github.com/MatPomGit/lib-assets/blob/4cab93ee2dfab9cf1e88a395de0d956f2dff4625/docs/models.md).
 
-Krajobraz (lib-landskape): `powershell -NoProfile -File .\studio.ps1 -Action GenerateLandscape` tworzy nową scenę z domyślną konfiguracją. Opcjonalnie `-LandscapePreset Assets/Example.asset`. W Unity: Tools > Landscape > Generate Selected. Wygenerowane sceny pozostają lokalne w Assets/GeneratedLandscapes; domyślny krajobraz 2×2 km zawiera podstawową kamerę i światło. Ścieżki, roślinność i woda są opcjonalne i wymagają własnych materiałów lub prefabów. [Dokumentacja](https://github.com/MatPomGit/lib-landskape).
+Krajobraz (lib-landskape): `powershell -NoProfile -File .\studio.ps1 -Action GenerateLandscape` tworzy nową scenę z domyślną konfiguracją. Opcjonalnie `-LandscapePreset Assets/Example.asset`. W Unity: Tools > Landscape > Generate Selected. Wygenerowane sceny pozostają lokalne w Assets/GeneratedLandscapes; domyślny stylizowany krajobraz 200×200 m zawiera kamerę, światło, własne materiały, drzewa, ścieżkę i wizualną wodę. Własne presety mogą mieć większy teren. [Dokumentacja](https://github.com/MatPomGit/lib-landskape).
 
 Efekty filmowe (lib-vfx): `powershell -NoProfile -File .\studio.ps1 -Action GenerateVfx` tworzy scenę pokazową siedmiu artystycznych efektów. Prefaby nie startują samoczynnie i są przeznaczone do ręcznego sterowania w Timeline. Opcjonalnie `-VfxPreset Assets/Example.asset`; w Unity Tools > VFX > Generate Selected. Wygenerowane prefaby i scena pozostają lokalne w Assets/GeneratedVfx. [Dokumentacja](https://github.com/MatPomGit/lib-vfx).
 
 Postacie (lib-characters): umieść własne modele i klipy w Assets/CharacterInbox, zamknij Editor i uruchom `powershell -NoProfile -File .\studio.ps1 -Action PrepareCharacters`. Raport i katalog referencji do istniejących klipów w Assets/PreparedCharacters. Narzędzie nie tworzy ani nie zgaduje szkieletu; retargeting należy zweryfikować w Animatorze. W Unity: Tools > Characters > Prepare Inbox. [Dokumentacja](https://github.com/MatPomGit/lib-characters).
 
 Materiały (lib-materials): `powershell -NoProfile -File .\studio.ps1 -Action GenerateMaterials` tworzy paletę sześciu neutralnych materiałów URP Lit i scenę pokazową. Materiały są nieprzezroczyste; tekstury PBR możesz przypisać we własnym presecie. Opcjonalnie `-MaterialPreset Assets/Example.asset`; w Unity Tools > Materials > Generate Selected. Wygenerowane zasoby lokalne w Assets/GeneratedMaterials. [Dokumentacja](https://github.com/MatPomGit/lib-materials).
+
+## Gotowy workspace
+
+Panelem `Tools > Studio > Workspace` otwórz GardenStudy lub wybierz osobną scenę krajobrazu, paletę, efekty, prefab obiektu i manekina. Zestaw tworzy własne dane terenu (sculpt nie zmienia sceny przykładowej), dekoracje i przygotowaną animację 2,4 s. `PreviewQueue.asset` (12 klatek 640×360) służy do szybkiego odbioru, `FilmQueue.asset` zawiera film 4K i zdjęcie; wybierz ją w `Tools > Cinematic > Studio`. `RenderPreview` uruchamia lekką kolejkę w interaktywnym Editorze, `RenderFilm` jawnie uruchamia 4K. Samo otwarcie lub przygotowanie nie renderuje automatycznie. Workspace pozostaje lokalny w Assets/GeneratedStudio. Tworząc własne sceny, korzystaj z jego prefabów i materiałów; jeśli chcesz edytować wspólny materiał, użyj kopii. Demonstracja ma stylizowane, oryginalne zasoby; nie jest dowodem fotorealizmu.

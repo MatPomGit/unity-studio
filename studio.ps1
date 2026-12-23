@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -69,6 +69,8 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
 if ($Action -eq 'Check') {
     Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
+    if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) { Write-Host 'FFmpeg: available' }
+    else { Write-Host 'FFmpeg: optional for MP4 encoding; install locally when needed.' }
     return
 }
 $output = Join-Path $root 'outputs'
@@ -115,10 +117,17 @@ if ($Action -eq 'PrepareModels') {
     Invoke-EditorJob 'MatPom.Assets.Editor.ModelIntake.PrepareInbox'
     return
 }
-if ($Action -eq 'Test') {
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Verify'
+if ($Action -eq 'NewWorkspace') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.CreateNewWorkspace'
     return
+}
+if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
+    if ($Action -eq 'Test') {
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
+        $Action = 'EditTests'
+    }
+    if ($Action -eq 'PrepareAll') { return }
 }
 if ($Action -eq 'EditTests') {
     $result = Join-Path $output ('editmode-' + [Guid]::NewGuid().ToString('N') + '.xml')
@@ -131,9 +140,14 @@ if ($Action -eq 'EditTests') {
     Write-Host "EditMode tests passed: $result"
     return
 }
-if ($Action -eq 'Initialize' -or $Action -eq 'Open') {
+if ($Action -eq 'Initialize') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
 }
+if ($Action -eq 'RenderPreview' -or $Action -eq 'RenderFilm') {
+    $method = 'MatPom.Studio.Editor.StudioWorkspace.' + $Action
+    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -executeMethod $method"
+    return
+}
 if ($Action -eq 'Open') {
-    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -openfile `"$(Join-Path $root 'Assets\Studio\Scenes\MaterialStudy.unity')`""
+    Start-Process -FilePath $UnityEditorPath -ArgumentList "-projectPath `"$root`" -executeMethod MatPom.Studio.Editor.StudioWorkspace.OpenWorkspace"
 }

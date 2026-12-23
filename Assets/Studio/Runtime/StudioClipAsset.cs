@@ -12,7 +12,7 @@ namespace MatPom.Studio
         public override double duration => clip == null ? 0d : clip.length;
         public override IEnumerable<PlayableBinding> outputs
         {
-            get { yield return AnimationPlayableBinding.Create("Camera animation", this); }
+            get { yield return AnimationPlayableBinding.Create("Authored animation", this); }
         }
         public override Playable CreatePlayable(PlayableGraph graph, GameObject owner) => AnimationClipPlayable.Create(graph, clip);
     }

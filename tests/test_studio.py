@@ -59,11 +59,29 @@ class StudioTests(unittest.TestCase):
         self.assertIn('-materialPreset', script)
         self.assertIn('/Assets/GeneratedMaterials/', (ROOT / '.gitignore').read_text().splitlines())
 
+    def test_integrated_workspace_has_all_library_entrypoints(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        for name in ('LandscapeBuilder.GenerateDemo', 'MaterialBuilder.GenerateDemo',
+                     'VfxBuilder.GenerateDemo', 'ModelIntake.PrepareDemoAsset',
+                     'CharacterIntake.PrepareDemoAsset', 'QueueValidation.Preflight'):
+            self.assertIn(name, code)
+        self.assertIn('FileMode.CreateNew', code)
+        self.assertIn('AssetDatabase.CopyAsset', code)
+        self.assertIn('StudioWorkspace.PrepareWorkspace', script)
+        self.assertIn('StudioWorkspace.VerifyWorkspace', script)
+        self.assertIn('RenderPreview', script)
+        self.assertIn('RenderFilm', script)
+        self.assertIn('QueueRunner.Start(queue)', code)
+        self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text().splitlines())
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
+        workspace = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        self.assertIn('MatPom.Studio.Editor.StudioBootstrap.Initialize', script)
         for name in ('Initialize', 'Verify'):
-            self.assertIn('MatPom.Studio.Editor.StudioBootstrap.' + name, script)
+            self.assertIn('StudioBootstrap.' + name + '()', workspace)
             self.assertIn('public static void ' + name + '()', code)
         self.assertIn('ExitCode', script)
         self.assertIn('AssetDatabase.LoadAssetAtPath', code)
