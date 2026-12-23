@@ -19,8 +19,9 @@ class StudioTests(unittest.TestCase):
         self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landskape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.vfx'], r'^https://github\.com/MatPomGit/lib-vfx\.git\?path=/Packages/com\.matpom\.vfx#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.characters'], r'^https://github\.com/MatPomGit/lib-characters\.git\?path=/Packages/com\.matpom\.characters#[0-9a-f]{40}$')
+        self.assertRegex(manifest['com.matpom.materials'], r'^https://github\.com/MatPomGit/lib-materials\.git\?path=/Packages/com\.matpom\.materials#[0-9a-f]{40}$')
         self.assertCountEqual(json.loads((ROOT / 'Packages/manifest.json').read_text())['testables'],
-                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape', 'com.matpom.vfx', 'com.matpom.characters'])
+                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape', 'com.matpom.vfx', 'com.matpom.characters', 'com.matpom.materials'])
 
     def test_model_intake_is_local_and_batch_callable(self):
         script = (ROOT / 'studio.ps1').read_text()
@@ -50,6 +51,13 @@ class StudioTests(unittest.TestCase):
         self.assertIn('MatPom.Characters.Editor.CharacterIntake.PrepareInbox', script)
         for path in ('/Assets/CharacterInbox/', '/Assets/PreparedCharacters/'):
             self.assertIn(path, (ROOT / '.gitignore').read_text().splitlines())
+
+    def test_material_generation_is_local(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        self.assertIn("'GenerateMaterials'", script)
+        self.assertIn('MatPom.Materials.Editor.MaterialBuilder.GenerateFromCommandLine', script)
+        self.assertIn('-materialPreset', script)
+        self.assertIn('/Assets/GeneratedMaterials/', (ROOT / '.gitignore').read_text().splitlines())
 
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()

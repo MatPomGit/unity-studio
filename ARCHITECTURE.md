@@ -13,3 +13,5 @@ Lib-landskape odpowiada za fikcyjne krajobrazy dekoracyjne i zapis nowych scen. 
 Lib-vfx generuje niezależne, artystyczne prefaby efektów i scenę pokazową. Studio włącza pakiet przez dokładny commit i wywołuje GenerateVfx bez kopiowania kodu.
 
 Lib-characters kwalifikuje humanoidalne Avatary i klipy; oddzielnie od ogólnego importu modeli lib-assets. Studio integruje jego polecenie PrepareCharacters bez kopiowania kodu.
+
+Lib-materials odpowiada za wspólne dekoracyjne materiały URP Lit, nie za parametry fizyczne. Studio uruchamia akcję GenerateMaterials i korzysta z przygotowanej palety.

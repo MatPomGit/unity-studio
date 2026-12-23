@@ -60,3 +60,7 @@ renders/
 /Assets/CharacterInbox.meta
 /Assets/PreparedCharacters/
 /Assets/PreparedCharacters.meta
+
+# Generated materials and palette remain local until reviewed.
+/Assets/GeneratedMaterials/
+/Assets/GeneratedMaterials.meta

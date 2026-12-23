@@ -14,6 +14,8 @@
 
 - Kwalifikacja humanoidów i animacji z lib-characters oraz akcja PrepareCharacters.
 
+- Wspólne materiały URP Lit z lib-materials i akcja GenerateMaterials.
+
 ## 0.1.0
 
 Początkowa struktura projektu.

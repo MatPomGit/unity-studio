@@ -1,11 +1,12 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','Open','Test','EditTests','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
     [string]$LandscapePreset,
-    [string]$VfxPreset
+    [string]$VfxPreset,
+    [string]$MaterialPreset
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -98,6 +99,12 @@ if ($Action -eq 'GenerateVfx') {
     $extra = Get-PresetArguments $VfxPreset '-vfxPreset'
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
     Invoke-EditorJob 'MatPom.Vfx.Editor.VfxBuilder.GenerateFromCommandLine' $extra
+    return
+}
+if ($Action -eq 'GenerateMaterials') {
+    $extra = Get-PresetArguments $MaterialPreset '-materialPreset'
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+    Invoke-EditorJob 'MatPom.Materials.Editor.MaterialBuilder.GenerateFromCommandLine' $extra
     return
 }
 if ($Action -eq 'PrepareCharacters') {
