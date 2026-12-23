@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "libraries": {
+    "com.matpom.assets": {
+      "repository": "lib-assets",
+      "required": true
+    },
+    "com.matpom.landscape": {
+      "repository": "lib-landskape",
+      "required": true
+    },
+    "com.matpom.materials": {
+      "repository": "lib-materials",
+      "required": true
+    },
+    "com.matpom.vfx": {
+      "repository": "lib-vfx",
+      "required": true
+    },
+    "com.matpom.characters": {
+      "repository": "lib-characters",
+      "required": true
+    },
+    "com.matpom.cinematic": {
+      "repository": "lib-cinematic",
+      "required": true
+    }
+  }
+}
