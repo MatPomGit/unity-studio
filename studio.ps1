@@ -70,7 +70,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
 $editorVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($UnityEditorPath).ProductVersion
-if (-not $editorVersion -or $editorVersion -notmatch ('^' + [regex]::Escape($version) + '(?:$|\s|\()')) {
+if (-not $editorVersion -or $editorVersion -notmatch ('^' + [regex]::Escape($version) + '(?:$|\s|\(|_[0-9a-f]{12}$)')) {
     throw "Unity version mismatch: expected $version, executable reports '$editorVersion'."
 }
 
