@@ -1,4 +1,4 @@
-# Polityka GitHub Actions — `MatPomGit/unity-studio`
+# Polityka GitHub Actions
 
 Dokument określa zasady uruchamiania CI, ochrony gałęzi `main` oraz obsługi niezaufanych `PR` w repozytorium `MatPomGit/unity-studio`. Wersjonowanym źródłem prawdy dla samych kontroli jest `.github/workflows/ci.yml`.
 
