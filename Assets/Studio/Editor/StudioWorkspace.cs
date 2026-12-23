@@ -55,8 +55,14 @@ namespace MatPom.Studio.Editor
             {
                 if (!File.Exists(marker) || new FileInfo(marker).Length > 65536) return false;
                 string last = File.ReadLines(marker).LastOrDefault();
-                return last != null && last.StartsWith("COMPLETE: ", StringComparison.Ordinal) &&
-                    int.TryParse(last.Substring(10), out int count) && count > 0 && count <= ReferenceNames.Length;
+                if (last == null || !last.StartsWith("COMPLETE: ", StringComparison.Ordinal) ||
+                    !int.TryParse(last.Substring(10), out int count) || count <= 0 || count > ReferenceNames.Length)
+                    return false;
+                string relative = "Assets/GeneratedMaterials/" + Path.GetFileName(folder);
+                int actual = ReferenceNames.Count(name =>
+                    AssetDatabase.LoadAssetAtPath<Material>(relative + "/" + name + ".mat") &&
+                    AssetDatabase.LoadAssetAtPath<MaterialPreset>(relative + "/" + name + ".asset"));
+                return actual == count && (Path.GetFileName(folder) != "Reference-Default" || count == ReferenceNames.Length);
             }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
@@ -72,9 +78,7 @@ namespace MatPom.Studio.Editor
                 .OrderBy(folder => Path.GetFileName(folder) == "Reference-Default")
                 .ThenByDescending(folder => File.GetLastWriteTimeUtc(Path.Combine(folder, "report.txt"))))
             {
-                string relative = root + "/" + Path.GetFileName(path);
-                if (ReferenceNames.Any(name => AssetDatabase.LoadAssetAtPath<Material>(relative + "/" + name + ".mat")))
-                    return relative;
+                return root + "/" + Path.GetFileName(path);
             }
             return "";
         }
