@@ -9,7 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def generate(slug, destination, description, studio=ROOT):
+def generate(slug, destination, description, studio=ROOT, template=None):
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug):
         raise ValueError("Use a lowercase library slug, e.g. future-tools")
     if not description.strip():
@@ -28,6 +28,15 @@ def generate(slug, destination, description, studio=ROOT):
     namespace = "MatPom." + title
     with tempfile.TemporaryDirectory(dir=destination) as temp:
         staging = Path(temp) / target.name
+        if template is not None:
+            template = Path(template).resolve()
+            contract = json.loads((template / "config/component.json").read_text(encoding="utf-8"))
+            if contract.get("type") != "lib" or contract.get("schema_version") != 1:
+                raise ValueError("Invalid library template")
+            if not (template / ".github/workflows/ci.yml").is_file():
+                raise ValueError("Template CI missing")
+            shutil.copytree(template, staging, ignore=shutil.ignore_patterns(
+                ".git", "__pycache__", "build", ".venv"))
         package = staging / "Packages" / name
         package.mkdir(parents=True)
         def write(path, data):
@@ -66,6 +75,24 @@ def generate(slug, destination, description, studio=ROOT):
               "Szkielet lokalny nie jest pełnym repozytorium zgodnym ze standardem MatPomGit. "
               "Przed publikacją zastosuj aktualny wspólny standard konfiguracji, CI, polityk "
               "i dokumentacji; nie kopiuj metadanych innego komponentu bez adaptacji.\n")
+        if template is not None:
+            url = "https://github.com/MatPomGit/" + target.name
+            contract.update(component_id=target.name, display_name="MatPom " + title,
+                            version="0.1.0", release_status="scaffold", owner="MatPomGit",
+                            language="C#", distribution_kind="upm", package_identifier=name,
+                            source_paths=["Packages/" + name],
+                            peer_dependencies=[{"name": "Unity", "version": match.group(1)}],
+                            repository_url=url, documentation_url=url + "/tree/main/docs")
+            write_json(staging / "config/component.json", contract)
+            api_path = staging / "config/api.json"
+            api = json.loads(api_path.read_text(encoding="utf-8"))
+            api.update(name=name, api_version="0.1.0")
+            write_json(api_path, api)
+            # Preserve the canonical roadmap and repository policies.
+            for relative in (".gitignore", "ROADMAP.md", "TEMPLATE_SETUP.md"):
+                source = template / relative
+                if source.is_file():
+                    shutil.copyfile(source, staging / relative)
         shutil.copyfile(studio / "LICENSE", staging / "LICENSE")
         shutil.copyfile(studio / "LICENSE", package / "LICENSE.md")
         if target.exists() or target.is_symlink():
@@ -79,9 +106,10 @@ def main():
     parser.add_argument("slug")
     parser.add_argument("--destination", type=Path, required=True)
     parser.add_argument("--description", required=True)
+    parser.add_argument("--template", type=Path, help="Local checkout of repo-template-lib")
     args = parser.parse_args()
     try:
-        print(generate(args.slug, args.destination, args.description))
+        print(generate(args.slug, args.destination, args.description, template=args.template))
     except (ValueError, OSError) as exc:
         parser.exit(1, str(exc) + "\n")
 
