@@ -1,26 +1,43 @@
 # Historia zmian
 
+Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
+
 ## Unreleased
 
-- Wersja rozwojowa 0.3.0: pięć neutralnych ustawień referencyjnych i lokalna adaptacja tekstur, automatyczny dobór palety do nowego workspace.
+### Dodano
+* Wydzielenie modułów `.asmdef` w `Assets/Studio/` (`Runtime`, `Editor`, `Tests/EditMode`, `Tests/PlayMode`) o jednokierunkowym grafie zależności.
+* Workflow GitHub Actions `.github/workflows/ci.yml` z kontrolą spójności plików `.meta` i uruchamianiem testów Unity (`editmode`/`playmode`) w granicach zasady *zero-spend*.
+* Konfigurację `.github/dependabot.yml` dla cotygodniowych aktualizacji `github-actions` (limit 2 otwartych `PR`).
+* Szablon `.github/pull_request_template.md`, plik `.editorconfig` oraz decyzje architektoniczne w `docs/adr/` (`0001-moduly-asmdef.md`, `0002-security-boundaries.md`).
 
-- Wersja rozwojowa 0.2.0: wspólny generator workspace, przykładowa scena GardenStudy, paleta, prefab dekoracyjny, manekin z klipem, krajobraz, efekty i kolejki podgląd/film/zdjęcie.
-- Stabilne GUID źródeł C# i wspólny panel Workspace; zachowane lokalne wyniki bez nadpisywania.
+### Zmieniono
+* Uproszczono i ujednolicono `AGENTS.md`, `.github/AGENT_WORKFLOW.md`, `.github/ACTIONS_POLICY.md` oraz `ARCHITECTURE.md` pod kątem specyfiki `unity-studio` i zasad KISS, DRY, SOLID, SSOT oraz YAGNI.
+* Dostosowano `.gitattributes` (reguły Git LFS i końców linii dla plików Unity) oraz scalono reguły `.gitignore`.
 
-- Projekt Unity 6.7 LTS z URP i przypiętą biblioteką lib-cinematic.
-- Generator profili i sceny, neutralna animacja kamery, skrypt Windows.
-- Usunięcie nieużywanego przykładu Python i profili innych platform; dostosowanie dokumentacji i walidacji.
+### Usunięto
+* Nieaktualne odwołania szablonowe `app-*` (w tym profile innych platform, zbędne walidatory Pythona i zduplikowane pliki stanu).
 
-- Automatyczna adaptacja modeli z lib-assets przez PrepareModels, lokalne katalogi importu i wyników.
+## 0.3.0
 
-- Generator fikcyjnych krajobrazów z lib-landskape i akcja GenerateLandscape.
+### Dodano
+* Pięć neutralnych ustawień referencyjnych oraz automatyczny dobór palety do nowego `workspace`.
+* Lokalną adaptację tekstur.
 
-- Presety efektów wizualnych z lib-vfx i akcja GenerateVfx.
+## 0.2.0
 
-- Kwalifikacja humanoidów i animacji z lib-characters oraz akcja PrepareCharacters.
+### Dodano
+* Wspólny generator `workspace` i panel `Workspace` (zachowanie lokalnych wyników bez nadpisywania).
+* Przykładową scenę `GardenStudy`, paletę, prefab dekoracyjny, manekin z klipem, krajobraz, efekty oraz kolejki podgląd/film/zdjęcie.
+* Integrację bibliotek `lib-*` i odpowiadające akcje: `PrepareModels`, `GenerateLandscape` *(zweryfikuj nazwę `lib-landskape`)*, `GenerateVfx`, `PrepareCharacters` oraz `GenerateMaterials`.
+* Projekt Unity 6.7 LTS z URP, przypiętą bibliotekę `lib-cinematic`, generator profili i sceny, neutralną animację kamery oraz skrypt Windows.
 
-- Wspólne materiały URP Lit z lib-materials i akcja GenerateMaterials.
+### Zmieniono
+* Utrwalono stabilne GUID źródeł C#.
+
+### Usunięto
+* Nieużywany przykład w Pythonie oraz profile innych platform; uproszczono dokumentację i walidację.
 
 ## 0.1.0
 
-Początkowa struktura projektu.
+### Dodano
+* Początkową strukturę projektu.
