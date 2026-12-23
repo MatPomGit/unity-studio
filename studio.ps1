@@ -102,9 +102,14 @@ if ($Action -eq 'Check') {
 $output = Join-Path $root 'outputs'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 function Invoke-BoundedEditor([string]$arguments, [string]$log) {
-    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -PassThru
+    $started = [DateTime]::UtcNow
+    $status = 'FAIL'
+    $exitCode = $null
+    $proc = $null
     try {
+        $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -PassThru
         if (-not $proc.WaitForExit($EditorTimeoutSeconds * 1000)) {
+            $status = 'TIMEOUT'
             try {
                 if (-not $proc.HasExited) { $proc.Kill() }
             } catch {
@@ -113,9 +118,20 @@ function Invoke-BoundedEditor([string]$arguments, [string]$log) {
             if (-not $proc.WaitForExit(10000)) { throw "Unity timeout; process still active. PID $($proc.Id). See $log" }
             throw "Unity timed out after $EditorTimeoutSeconds seconds. See $log"
         }
-        return $proc.ExitCode
+        $exitCode = $proc.ExitCode
+        if ($exitCode -eq 0) { $status = 'PASS' }
+        return $exitCode
     } finally {
-        $proc.Dispose()
+        if ($null -ne $proc) { $proc.Dispose() }
+        $report = [ordered]@{
+            schema = 1
+            status = $status
+            exit_code = $exitCode
+            started_utc = $started.ToString('o')
+            duration_seconds = [Math]::Round(([DateTime]::UtcNow - $started).TotalSeconds, 3)
+            log = [IO.Path]::GetFileName($log)
+        }
+        $report | ConvertTo-Json | Set-Content -LiteralPath ([IO.Path]::ChangeExtension($log, '.json')) -Encoding UTF8
     }
 }
 function Invoke-EditorJob([string]$method, [string]$extra = '') {
