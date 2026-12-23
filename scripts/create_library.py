@@ -118,6 +118,19 @@ def generate(slug, destination, description, studio=ROOT, template=None):
                 source = template / relative
                 if source.is_file():
                     shutil.copyfile(source, staging / relative)
+        if template is not None:
+            profiles = staging / "docs/profiles"
+            if profiles.is_dir():
+                for profile in profiles.iterdir():
+                    if profile.is_dir() and profile.name != "unity":
+                        shutil.rmtree(profile)
+            # Audit only identity metadata; policy examples and the unconfigured
+            # security contact intentionally retain their template markers.
+            for relative in ("config/component.json", "config/api.json",
+                             "CITATION.cff", "PROJECT_STATE.yaml", "README.md"):
+                data = (staging / relative).read_text(encoding="utf-8")
+                if re.search(r"\bREPLACE_[A-Z][A-Z0-9_]*\b", data):
+                    raise ValueError("Unresolved identity placeholder: " + relative)
         shutil.copyfile(studio / "LICENSE", staging / "LICENSE")
         shutil.copyfile(studio / "LICENSE", package / "LICENSE.md")
         if target.exists() or target.is_symlink():
