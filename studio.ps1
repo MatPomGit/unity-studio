@@ -87,6 +87,14 @@ function Invoke-UpmValidation([switch]$RequireLock) {
 Invoke-UpmValidation
 if ($Action -eq 'Check') {
     Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
+    Write-Host "Unity executable version: $editorVersion"
+    Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+    Write-Host "Git: $(& git --version)"
+    Write-Host "Python: $(& py.exe --version)"
+    $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root))
+    Write-Host ("Project drive free space: {0:N1} GiB" -f ($drive.AvailableFreeSpace / 1GB))
+    Write-Host "UPM lockfile present: $(Test-Path -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -PathType Leaf)"
+
     if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) { Write-Host 'FFmpeg: available' }
     else { Write-Host 'FFmpeg: optional for MP4 encoding; install locally when needed.' }
     return
