@@ -20,7 +20,7 @@ Dokument określa zasady pracy agentów w repozytorium `MatPomGit/unity-studio`.
 * **SOLID (granice modułów):** rozdzielaj kod za pomocą plików `.asmdef` w `Assets/Studio/` (`Runtime`, `Editor`, `Tests/EditMode`, `Tests/PlayMode`). Utrzymuj jednokierunkowe zależności.
 * **DRY (testowalna logika):** oddzielaj logikę domenową od `MonoBehaviour` jako czyste klasy C#. Dzięki temu weryfikacja zachodzi w szybkich testach `EditMode` bez uruchamiania całych scen.
 * **KISS i YAGNI:** wprowadzaj minimalne, odwracalne zmiany. Nie dodawaj warstw abstrakcji, pakietów, konfiguracji ani narzędzi na zapas. Każdy nowy wpis w `Packages/manifest.json` wymaga uzasadnienia.
-* **Brak duplikatów stanu:** nie twórz plików `TODO.md`, `BACKLOG.md`, `ROADMAP.md` ani `PROJECT_STATE.yaml`, ponieważ rolę tę pełni GitHub.
+* **Brak duplikatów stanu:** nie twórz `TODO.md` ani `BACKLOG.md`. Zachowaj wymagane `ROADMAP.md` (kryteria) i `PROJECT_STATE.yaml` (stan operacyjny), bez kopiowania kolejki GitHub.
 
 ## 3. Struktura i higiena Unity
 
@@ -46,8 +46,12 @@ Dokument określa zasady pracy agentów w repozytorium `MatPomGit/unity-studio`.
 
 ## 6. Testowanie, dowody i zakończenie
 
-* Uruchamiaj weryfikację lokalnie przez `tools/studio.ps1` (Unity CLI `-batchmode -runTests`) oraz upewnij się, że te same kontrole przechodzi `.github/workflows/ci.yml`.
-* Raportuj każdą kontrolę, podając dokładny `HEAD SHA`, polecenie, środowisko i jeden ze statusów: `PASS`, `FAIL`, `SKIPPED`, `UNAVAILABLE`, `NOT_RUN`, `NOT_APPLICABLE`.
+Stosuj najwyższy właściwy poziom ryzyka: R0 — dokumentacja bez zmiany kontraktu (kontrola diff); R1 — mikro-poprawka do 3 plików i 50 linii bez zmian konfiguracji, API, zależności ani polityki (regresja); R2 — pozostałe zmiany kodu, testów, kontraktów lub polityki (testy na aktualnym SHA i niezależna recenzja); R3 — operacje wrażliwe (jawna zgoda, kontrola bezpieczeństwa, rollback i dowód wykonania). Klasa ryzyka nie nadaje uprawnień.
+
+Research Autopilot, jeśli dostępny i uprawniony, jest jedynym trwałym kontrolerem kolejki i lease; w przeciwnym razie używaj istniejących Issues i PR. DoR i DoD określa [procedura pracy](.github/AGENT_WORKFLOW.md). Komentarz recenzenta z ACCEPT nie jest GitHub APPROVED i nie zastępuje wymaganej ochrony gałęzi.
+
+* Uruchamiaj weryfikację lokalnie przez `studio.ps1` (Unity CLI `-batchmode -runTests`) oraz upewnij się, że te same kontrole przechodzi `.github/workflows/ci.yml`.
+* Raportuj każdą kontrolę, wiążąc wynik z dokładnym HEAD SHA, poleceniem, środowiskiem i jednym ze statusów: `PASS`, `FAIL`, `SKIPPED`, `UNAVAILABLE`, `NOT_RUN`, `NOT_APPLICABLE`.
 * Oddzielaj etapy: **napisano kod, przetestowano lokalnie, przeszedł CI, zrecenzowano, scalono, wydano**. Testy `EditMode` lub symulacja nie dowodzą działania na fizycznym urządzeniu.
 * W razie zmiany istotnego SHA powtórz testy oraz recenzję w dotkniętym zakresie.
 * Zapisz krótki raport w `PR` lub `Issue`. Przy blokadzie wskaż dokładny warunek wznowienia i nie usuwaj cudzych gałęzi ani niezmergowanych commitów.
