@@ -7,7 +7,8 @@ param(
     [string]$LandscapePreset,
     [string]$VfxPreset,
     [string]$MaterialPreset,
-    [string]$ReferenceProject
+    [string]$ReferenceProject,
+    [ValidateRange(1,86400)][int]$EditorTimeoutSeconds = 1800
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -68,20 +69,77 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     throw 'Install Git for Windows and ensure git.exe is on PATH (required by Unity Package Manager).'
 }
 $UnityEditorPath = (Resolve-Path -LiteralPath $UnityEditorPath).Path
+$editorVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($UnityEditorPath).ProductVersion
+if (-not $editorVersion -or $editorVersion -notmatch ('^' + [regex]::Escape($version) + '(?:$|\s|\()')) {
+    throw "Unity version mismatch: expected $version, executable reports '$editorVersion'."
+}
+
+function Invoke-UpmValidation([switch]$RequireLock) {
+    $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
+    if (-not $launcher) { throw 'Python launcher py.exe is required for UPM validation.' }
+    $validator = Join-Path $root 'scripts/validate_upm.py'
+    $validatorArgs = @($validator, '--root', $root)
+    if ($RequireLock) { $validatorArgs += '--require-lock' }
+    else { $validatorArgs += '--manifest-only' }
+    & $launcher.Source @validatorArgs
+    if ($LASTEXITCODE -ne 0) { throw 'UPM validation failed. See JSON diagnostics above.' }
+}
+Invoke-UpmValidation
 if ($Action -eq 'Check') {
     Write-Host "Unity: $UnityEditorPath; project: $root; required version: $version"
+    Write-Host "Unity executable version: $editorVersion"
+    Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+    Write-Host "Git: $(& git --version)"
+    Write-Host "Python: $(& py.exe --version)"
+    $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root))
+    Write-Host ("Project drive free space: {0:N1} GiB" -f ($drive.AvailableFreeSpace / 1GB))
+    Write-Host "UPM lockfile present: $(Test-Path -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -PathType Leaf)"
+
     if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) { Write-Host 'FFmpeg: available' }
     else { Write-Host 'FFmpeg: optional for MP4 encoding; install locally when needed.' }
     return
 }
 $output = Join-Path $root 'outputs'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
+function Invoke-BoundedEditor([string]$arguments, [string]$log) {
+    $started = [DateTime]::UtcNow
+    $status = 'FAIL'
+    $exitCode = $null
+    $proc = $null
+    try {
+        $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -PassThru
+        if (-not $proc.WaitForExit($EditorTimeoutSeconds * 1000)) {
+            $status = 'TIMEOUT'
+            try {
+                if (-not $proc.HasExited) { $proc.Kill() }
+            } catch {
+                if (-not $proc.HasExited) { throw "Unity timeout; termination failed. PID $($proc.Id). See $log" }
+            }
+            if (-not $proc.WaitForExit(10000)) { throw "Unity timeout; process still active. PID $($proc.Id). See $log" }
+            throw "Unity timed out after $EditorTimeoutSeconds seconds. See $log"
+        }
+        $exitCode = $proc.ExitCode
+        if ($exitCode -eq 0) { $status = 'PASS' }
+        return $exitCode
+    } finally {
+        if ($null -ne $proc) { $proc.Dispose() }
+        $report = [ordered]@{
+            schema = 1
+            status = $status
+            exit_code = $exitCode
+            started_utc = $started.ToString('o')
+            duration_seconds = [Math]::Round(([DateTime]::UtcNow - $started).TotalSeconds, 3)
+            log = [IO.Path]::GetFileName($log)
+        }
+        $report | ConvertTo-Json | Set-Content -LiteralPath ([IO.Path]::ChangeExtension($log, '.json')) -Encoding UTF8
+    }
+}
 function Invoke-EditorJob([string]$method, [string]$extra = '') {
     $log = Join-Path $output ($method + '-' + [Guid]::NewGuid().ToString('N') + '.log')
     $arguments = "-batchmode -quit -projectPath `"$root`" -executeMethod $method -logFile `"$log`""
     if ($extra) { $arguments += " $extra" }
-    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
-    if ($proc.ExitCode -ne 0) { throw "Unity failed (exit $($proc.ExitCode)). See $log" }
+    $exitCode = Invoke-BoundedEditor $arguments $log
+    if ($exitCode -ne 0) { throw "Unity failed (exit $exitCode). See $log" }
 }
 function Get-PresetArguments([string]$path, [string]$flag) {
     if (-not $path) { return '' }
@@ -138,23 +196,35 @@ if ($Action -eq 'NewWorkspace') {
 }
 if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
-    if ($Action -eq 'Test') {
-        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
-        $Action = 'EditTests'
-    }
+    Invoke-UpmValidation -RequireLock
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
+    if ($Action -eq 'Test') { $Action = 'EditTests' }
     if ($Action -eq 'PrepareAll') { return }
 }
 if ($Action -eq 'EditTests') {
     $result = Join-Path $output ('editmode-' + [Guid]::NewGuid().ToString('N') + '.xml')
     $log = [IO.Path]::ChangeExtension($result, '.log')
     $arguments = "-batchmode -projectPath `"$root`" -runTests -testPlatform EditMode -testResults `"$result`" -logFile `"$log`""
-    $proc = Start-Process -FilePath $UnityEditorPath -ArgumentList $arguments -Wait -PassThru
-    if ($proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
+    $exitCode = Invoke-BoundedEditor $arguments $log
+    if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $result -PathType Leaf)) { throw "Unity EditMode tests failed or no result: $log" }
     [xml]$report = Get-Content -LiteralPath $result -Raw
     if ($report.'test-run'.result -ne 'Passed' -or [int]$report.'test-run'.passed -lt 1 -or
         [int]$report.'test-run'.total -ne [int]$report.'test-run'.passed -or
         [int]$report.'test-run'.failed -ne 0 -or [int]$report.'test-run'.skipped -ne 0 -or
         [int]$report.'test-run'.inconclusive -ne 0) { throw "EditMode test report was not passing: $result" }
+    $manifest = Get-Content -LiteralPath (Join-Path $root 'Packages/manifest.json') -Raw | ConvertFrom-Json
+    $suites = @($report.SelectNodes("//test-suite[@type='Assembly']"))
+    foreach ($package in $manifest.testables) {
+        $suffix = $package.Substring('com.matpom.'.Length)
+        $title = (($suffix -split '[.-]' | ForEach-Object { $_.Substring(0,1).ToUpperInvariant() + $_.Substring(1) }) -join '')
+        $assembly = "MatPom.$title.Editor.Tests"
+        $matching = @($suites | Where-Object {
+            ($_.name -eq $assembly -or $_.name -eq "$assembly.dll" -or $_.fullname -eq $assembly) -and
+            $_.result -eq 'Passed' -and [int]$_.passed -gt 0
+        })
+        if ($matching.Count -eq 0) { throw "Missing passing EditMode assembly for $package. See $result" }
+    }
+    Invoke-UpmValidation -RequireLock
     Write-Host "EditMode tests passed: $result"
     return
 }

@@ -18,7 +18,7 @@ def unique_object(pairs):
     return result
 
 
-def validate(root, require_lock=False):
+def validate(root, require_lock=False, manifest_only=False):
     errors, warnings = [], []
     def read(name):
         try:
@@ -61,6 +61,9 @@ def validate(root, require_lock=False):
         value = deps.get(name)
         if not isinstance(value, str) or not VERSION.fullmatch(value):
             errors.append(f"{name}: explicit version required")
+    if manifest_only:
+        warnings.append("Lockfile validation deferred until Unity resolves dependencies")
+        return errors, warnings
     if not (root / "Packages" / "packages-lock.json").exists():
         (errors if require_lock else warnings).append("packages-lock.json missing; resolve with Unity")
         return errors, warnings
@@ -110,9 +113,11 @@ def validate(root, require_lock=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--require-lock", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--require-lock", action="store_true")
+    mode.add_argument("--manifest-only", action="store_true")
     args = parser.parse_args()
-    errors, warnings = validate(args.root, args.require_lock)
+    errors, warnings = validate(args.root, args.require_lock, args.manifest_only)
     print(json.dumps({"status": "FAIL" if errors else "WARN" if warnings else "PASS",
                       "errors": errors, "warnings": warnings}, indent=2))
     return int(bool(errors))

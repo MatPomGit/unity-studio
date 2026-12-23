@@ -57,6 +57,19 @@ class UpmValidationTests(unittest.TestCase):
         errors, _ = validate(self.root, require_lock=True)
         self.assertTrue(errors)
 
+    def test_manifest_only_defers_stale_lock(self):
+        self.lock["dependencies"][self.name]["hash"] = "b" * 40
+        self.write("packages-lock.json", self.lock)
+        errors, warnings = validate(self.root, manifest_only=True)
+        self.assertFalse(errors)
+        self.assertTrue(warnings)
+        self.assertTrue(validate(self.root, require_lock=True)[0])
+
+    def test_manifest_only_rejects_invalid_manifest(self):
+        self.manifest["enableLockFile"] = False
+        self.write("manifest.json", self.manifest)
+        self.assertTrue(validate(self.root, manifest_only=True)[0])
+
     def test_valid_lock(self):
         self.write("packages-lock.json", self.lock)
         self.assertEqual(validate(self.root, True), ([], []))

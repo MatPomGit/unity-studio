@@ -70,3 +70,26 @@ jobs:
           python -m unittest discover -s tests -v
           python -m mkdocs build --strict
           python scripts/validate_rendered_pages.py --strict
+
+  powershell:
+    name: Windows PowerShell 5.1 syntax
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Parse Studio launcher
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD 'studio.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+              $errors | Out-String | Write-Host
+              exit 1
+          }
+          Write-Host 'PowerShell syntax valid.'
