@@ -14,6 +14,8 @@ PrepareCharacters: import rzeczywistego humanoidalnego modelu i klipu, kontrola 
 
 GenerateMaterials: odbiór obejmuje czysty import, domyślną paletę i własny preset z teksturami, weryfikację materiałów oraz renderowanej sceny. Windows/GPU: NOT_RUN.
 
+Na świeżym klonie inicjalizacja zapisuje nienazwaną scenę w lokalnym ignorowanym `Assets/GeneratedStudio/BootstrapContext*.unity`; nie nadpisuje istniejących scen. W trybie interaktywnym niezapisane zmiany wymagają zapisu przez autora. Weryfikacja MaterialStudy używa sceny podglądu.
+
 Test zintegrowanego workspace: PrepareAll, powtórzenie bez nowego katalogu, Test (VerifyWorkspace i EditTests), RenderPreview, rzeczywiste 12 PNG i receipt, ponowienie kolejki oraz próbna kontrola uszkodzenia klatki. Film 4K osobno; test GPU i odbiór wizualny na Windows: NOT_RUN. Nie utożsamiać statycznego CI z kompilacją C#.
 
 ImportVisuals: odbiór obejmuje lokalną paletę, rzeczywiste PNG/JPEG, pominięcie niepoprawnych plików, kontrolę mipmap/kompresji, oryginałów i nowego workspace. Windows/GPU: NOT_RUN.

@@ -103,6 +103,18 @@ class StudioTests(unittest.TestCase):
         self.assertNotRegex(code, r'Application\.unityVersion\s*[!=]=\s*"6000\.')
         self.assertEqual('Unity ' + version, component['runtime'])
 
+    def test_bootstrap_prepares_saved_context_before_additive_creation(self):
+        code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
+        self.assertLess(code.index('EnsureAdditiveSceneContext(Application.isBatchMode);'),
+                        code.index('CreateDemo();'))
+        self.assertIn('string.IsNullOrEmpty(scene.path)', code)
+        self.assertIn('!allowDirtyUntitled && untitled.Any(scene => scene.isDirty)', code)
+        self.assertIn('AssetDatabase.GenerateUniqueAssetPath(path)', code)
+        self.assertIn('EditorSceneManager.SaveScene(scene, target)', code)
+        self.assertIn('EditorSceneManager.OpenPreviewScene(DemoPath)', code)
+        self.assertIn('EditorSceneManager.ClosePreviewScene(scene)', code)
+        self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text())
+
     def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
