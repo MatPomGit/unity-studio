@@ -24,25 +24,25 @@
       "hash": "25986ead98b4815d6ca3940f6afbc20577688530"
     },
     "com.matpom.landscape": {
-      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#29b26537181346137a98596f10bcdf1cf4f6eb4d",
+      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#12dcefac63907cd0e6d6b1b694920495d29713bb",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "29b26537181346137a98596f10bcdf1cf4f6eb4d"
+      "hash": "12dcefac63907cd0e6d6b1b694920495d29713bb"
     },
     "com.matpom.materials": {
-      "version": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#23fc4165e9337b31cb53e102130a9b4eaa33715b",
+      "version": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "23fc4165e9337b31cb53e102130a9b4eaa33715b"
+      "hash": "9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db"
     },
     "com.matpom.vfx": {
-      "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#2e88561710122317c768bcf76de027c2db6fd548",
+      "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "2e88561710122317c768bcf76de027c2db6fd548"
+      "hash": "8ebb1040f3017d76a939fcd734bee1bb41ab9e43"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
