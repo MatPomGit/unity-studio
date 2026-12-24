@@ -32,7 +32,7 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 ### Dodano
 * Wspólny generator `workspace` i panel `Workspace` (zachowanie lokalnych wyników bez nadpisywania).
 * Przykładową scenę `GardenStudy`, paletę, prefab dekoracyjny, manekin z klipem, krajobraz, efekty oraz kolejki podgląd/film/zdjęcie.
-* Integrację bibliotek `lib-*` i odpowiadające akcje: `PrepareModels`, `GenerateLandscape` *(zweryfikuj nazwę `lib-landskape`)*, `GenerateVfx`, `PrepareCharacters` oraz `GenerateMaterials`.
+* Integrację bibliotek `lib-*` i odpowiadające akcje: `PrepareModels`, `GenerateLandscape`, `GenerateVfx`, `PrepareCharacters` oraz `GenerateMaterials`.
 * Projekt Unity 6.7 LTS z URP, przypiętą bibliotekę `lib-cinematic`, generator profili i sceny, neutralną animację kamery oraz skrypt Windows.
 
 ### Zmieniono

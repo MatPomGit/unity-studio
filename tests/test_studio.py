@@ -19,7 +19,7 @@ class StudioTests(unittest.TestCase):
         self.assertRegex(manifest['com.matpom.cinematic'], r'^https://github\.com/MatPomGit/lib-cinematic\.git\?path=/Packages/com\.matpom\.cinematic#[0-9a-f]{40}$')
 
         self.assertRegex(manifest['com.matpom.assets'], r'^https://github\.com/MatPomGit/lib-assets\.git\?path=/Packages/com\.matpom\.assets#[0-9a-f]{40}$')
-        self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landskape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
+        self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landscape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.vfx'], r'^https://github\.com/MatPomGit/lib-vfx\.git\?path=/Packages/com\.matpom\.vfx#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.characters'], r'^https://github\.com/MatPomGit/lib-characters\.git\?path=/Packages/com\.matpom\.characters#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.materials'], r'^https://github\.com/MatPomGit/lib-materials\.git\?path=/Packages/com\.matpom\.materials#[0-9a-f]{40}$')

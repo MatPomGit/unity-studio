@@ -6,7 +6,7 @@
       "required": true
     },
     "com.matpom.landscape": {
-      "repository": "lib-landskape",
+      "repository": "lib-landscape",
       "required": true
     },
     "com.matpom.materials": {

@@ -65,7 +65,7 @@ Nagrywanie i narzędzia scen należą do przypiętej biblioteki [lib-cinematic](
 | Biblioteka | Akcja `studio.ps1` / menu | Katalogi lokalne (niecommitowane) | Uwagi |
 | --- | --- | --- | --- |
 | [lib-assets](https://github.com/MatPomGit/lib-assets) | `PrepareModels` | `Assets/ModelInbox/`, `Assets/PreparedModels/` | [Standard modeli 3D](https://github.com/MatPomGit/lib-assets/blob/4cab93ee2dfab9cf1e88a395de0d956f2dff4625/docs/models.md) |
-| [lib-landskape](https://github.com/MatPomGit/lib-landskape) | `GenerateLandscape` / `Tools > Landscape > Generate Selected` | `Assets/GeneratedLandscapes/` | Domyślny teren `200×200 m` *(zweryfikuj pisownię w `manifest.json`)* |
+| [lib-landscape](https://github.com/MatPomGit/lib-landscape) | `GenerateLandscape` / `Tools > Landscape > Generate Selected` | `Assets/GeneratedLandscapes/` | Domyślny teren `200×200 m` |
 | [lib-vfx](https://github.com/MatPomGit/lib-vfx) | `GenerateVfx` / `Tools > VFX > Generate Selected` | `Assets/GeneratedVfx/` | 7 efektów sterowanych w Timeline |
 | [lib-characters](https://github.com/MatPomGit/lib-characters) | `PrepareCharacters` / `Tools > Characters > Prepare Inbox` | `Assets/CharacterInbox/`, `Assets/PreparedCharacters/` | Wymaga weryfikacji retargetingu w Animatorze |
 | [lib-materials](https://github.com/MatPomGit/lib-materials) | `GenerateMaterials` / `Tools > Materials > Generate Selected` | `Assets/GeneratedMaterials/` | Paleta 6 nieprzezroczystych materiałów URP Lit |
