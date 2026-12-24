@@ -15,34 +15,34 @@
       "hash": "0358fad07d61aa9bbec6114eed905dc1e1b87837"
     },
     "com.matpom.cinematic": {
-      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#e8023a9dab1028201b95a71e558eed24f3ccfb54",
+      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#25986ead98b4815d6ca3940f6afbc20577688530",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.recorder": "5.1.8"
       },
-      "hash": "e8023a9dab1028201b95a71e558eed24f3ccfb54"
+      "hash": "25986ead98b4815d6ca3940f6afbc20577688530"
     },
     "com.matpom.landscape": {
-      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#b0beb5163ee9f2c32c09f748b239a09a077d9113",
+      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#12dcefac63907cd0e6d6b1b694920495d29713bb",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "b0beb5163ee9f2c32c09f748b239a09a077d9113"
+      "hash": "12dcefac63907cd0e6d6b1b694920495d29713bb"
     },
     "com.matpom.materials": {
-      "version": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#e86e683e1451d730501dc63ebd225abb0e54ab0c",
+      "version": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "e86e683e1451d730501dc63ebd225abb0e54ab0c"
+      "hash": "9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db"
     },
     "com.matpom.vfx": {
-      "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#825e928a3b0fb8d4b04d0bbbdfc76d5b26c796f5",
+      "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "825e928a3b0fb8d4b04d0bbbdfc76d5b26c796f5"
+      "hash": "8ebb1040f3017d76a939fcd734bee1bb41ab9e43"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",

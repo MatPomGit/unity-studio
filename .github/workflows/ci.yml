@@ -55,6 +55,9 @@ jobs:
     name: Testy Unity (${{ matrix.testMode }})
     runs-on: ubuntu-latest
     needs: check-meta
+    permissions:
+      contents: read
+      checks: write
     strategy:
       fail-fast: false
       matrix:
