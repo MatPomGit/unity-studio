@@ -1,7 +1,7 @@
 # Unity Studio 0.3.0
 
 [![CI](https://github.com/MatPomGit/unity-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/MatPomGit/unity-studio/actions/workflows/ci.yml)
-[![Unity 6.7 LTS](https://img.shields.io/badge/Unity-6000.7.0f1-000000?logo=unity&logoColor=white)](https://unity.com/)
+[![Unity 6.7 LTS](https://img.shields.io/badge/Unity-6000.7.1f1-000000?logo=unity&logoColor=white)](https://unity.com/)
 [![URP](https://img.shields.io/badge/Render_Pipeline-URP-blue)](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](#szybki-start-windows)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
@@ -10,18 +10,18 @@
 [![Issues](https://img.shields.io/github/issues/MatPomGit/unity-studio)](https://github.com/MatPomGit/unity-studio/issues)
 [![Status](https://img.shields.io/badge/Status-W_trakcie_odbioru_Unity_6.7-yellow)](https://github.com/MatPomGit/unity-studio/milestones)
 
-Szablon studia do przygotowywania animacji, zdjęć i filmów w **Unity 6.7 LTS** (`6000.7.0f1`). Projekt wykorzystuje URP, metry, liniową przestrzeń barw oraz prosty interfejs edytora. Nie jest grą ani systemem symulacji.
+Szablon studia do przygotowywania animacji, zdjęć i filmów w **Unity 6.7 LTS** (`6000.7.1f1`). Projekt wykorzystuje URP, metry, liniową przestrzeń barw oraz prosty interfejs edytora. Nie jest grą ani systemem symulacji.
 
-> **Status:** wdrożono źródła i automatyzację. Kompilacja, import pakietów, czas oraz jakość renderu wymagają odbioru na docelowym Unity 6.7 na Windows. Nie deklarujemy path tracingu ani akumulacji Recorder w URP.
+> **Status:** bazowe 40/40 EditMode i 1/1 PlayMode na Unity 6000.7.1f1 w Linux/llvmpipe ([CI](https://github.com/MatPomGit/unity-studio/actions/runs/51492852111)). Fizyczny GPU i docelowy Windows, Recorder oraz jakość renderu nieodebrane.
 
 ## Szybki start (Windows)
 
-1. Zainstaluj w Unity Hub **Editor `6000.7.1f1`** oraz **Git for Windows**, a następnie aktywuj własną licencję Unity.
+1. Zainstaluj w Unity Hub **Editor `6000.7.1f1`** oraz **Git for Windows** i Python (launcher `py.exe`), a następnie aktywuj własną licencję Unity.
 2. W katalogu repozytorium uruchom:
 
 ```powershell
-powershell -NoProfile -File .\tools\studio.ps1 -Action Check
-powershell -NoProfile -File .\tools\studio.ps1 -Action Open
+powershell -NoProfile -File .\studio.ps1 -Action Check
+powershell -NoProfile -File .\studio.ps1 -Action Open
 ```
 
 * `Open` — przygotowuje pełny workspace i otwiera scenę `GardenStudy` (ponowne uruchomienie korzysta z gotowego zestawu dla tej samej konfiguracji bez nadpisywania scen, materiałów i profili).
@@ -42,7 +42,7 @@ Po pierwszym rzeczywistym imporcie zatwierdź przez `PR` plik lock (`Packages/pa
 * **Kodowanie MP4:** po nagraniu zainstaluj lokalnie FFmpeg (`libx264`) i uruchom:
 
 ```powershell
-powershell -NoProfile -File .\tools\studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>
+powershell -NoProfile -File .\studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>
 ```
 
 Skrypt weryfikuje sumy SHA-256, kolejność klatek oraz `fps`, po czym zapisuje `film.mp4` obok źródeł bez nadpisywania. Zdjęcia pozostają w formacie PNG.
@@ -75,7 +75,7 @@ Nagrywanie i narzędzia scen należą do przypiętej biblioteki [lib-cinematic](
 Domyślny `GardenStudy` korzysta z pięciu neutralnych ustawień referencyjnych (barwa, metaliczność, gładkość). Polecenie:
 
 ```powershell
-powershell -NoProfile -File .\tools\studio.ps1 -Action ImportVisuals -ReferenceProject "C:\ścieżka\do\projektu"
+powershell -NoProfile -File .\studio.ps1 -Action ImportVisuals -ReferenceProject "C:\ścieżka\do\projektu"
 ```
 
 odczytuje wybrane ustawienia i kopiuje oraz optymalizuje tekstury wyłącznie lokalnie do nowego `workspace` (`Assets/GeneratedStudio/`), bez modyfikacji źródeł i bez pobierania z sieci. Wskaźnik Git LFS nie zastępuje pliku zasobu; używaj wyłącznie materiałów z prawami do wykorzystania.
