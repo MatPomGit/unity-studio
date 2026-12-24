@@ -15,13 +15,24 @@
       "hash": "0358fad07d61aa9bbec6114eed905dc1e1b87837"
     },
     "com.matpom.cinematic": {
-      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#8493897204dde28470b72befee181d2246fb5b83",
+      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#a0185ec674c0bfb9ffbd994f181feb9ef861702c",
       "depth": 0,
       "source": "git",
       "dependencies": {
-        "com.unity.recorder": "5.1.8"
+        "com.unity.recorder": "5.1.8",
+        "com.unity.render-pipelines.universal": "17.7.0"
       },
-      "hash": "8493897204dde28470b72befee181d2246fb5b83"
+      "hash": "a0185ec674c0bfb9ffbd994f181feb9ef861702c"
+    },
+    "com.matpom.imaging": {
+      "version": "https://github.com/MatPomGit/lib-imaging.git?path=/Packages/com.matpom.imaging#88b24c9e04deb21ddf1fe06a5edc5e9eadad4c9c",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.matpom.cinematic": "0.2.0",
+        "com.unity.ai.inference": "2.4.1"
+      },
+      "hash": "88b24c9e04deb21ddf1fe06a5edc5e9eadad4c9c"
     },
     "com.matpom.landscape": {
       "version": "https://github.com/MatPomGit/lib-landscape.git?path=/Packages/com.matpom.landscape#97ab9189b7e930278f175f615db962558027e96b",
@@ -40,12 +51,35 @@
       "dependencies": {},
       "hash": "9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db"
     },
+    "com.matpom.vehicles": {
+      "version": "https://github.com/MatPomGit/lib-vehicles.git?path=/Packages/com.matpom.vehicles#9d816ae7b5db06b22840e576a0093fa3ded41c63",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.physics": "1.0.0"
+      },
+      "hash": "9d816ae7b5db06b22840e576a0093fa3ded41c63"
+    },
     "com.matpom.vfx": {
       "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
       "depth": 0,
       "source": "git",
       "dependencies": {},
       "hash": "8ebb1040f3017d76a939fcd734bee1bb41ab9e43"
+    },
+    "com.unity.ai.inference": {
+      "version": "2.6.1",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.burst": "1.8.17",
+        "com.unity.dt.app-ui": "1.3.6",
+        "com.unity.collections": "2.4.3",
+        "com.unity.nuget.newtonsoft-json": "3.2.1",
+        "com.unity.modules.imageconversion": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
@@ -73,6 +107,18 @@
         "com.unity.test-framework.performance": "3.2.0"
       }
     },
+    "com.unity.dt.app-ui": {
+      "version": "2.3.3",
+      "depth": 2,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.androidjni": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
+    },
     "com.unity.ext.nunit": {
       "version": "2.1.1",
       "depth": 3,
@@ -87,6 +133,13 @@
     },
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.6",
+      "depth": 2,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.nuget.newtonsoft-json": {
+      "version": "3.2.2",
       "depth": 2,
       "source": "registry",
       "dependencies": {},
@@ -139,6 +192,24 @@
         "com.unity.render-pipelines.core": "17.7.0"
       }
     },
+    "com.unity.sdk.linux-arm64": {
+      "version": "1.1.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.sysroot.base": "1.1.1"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.sdk.linux-x86_64": {
+      "version": "1.1.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.sysroot.base": "1.1.1"
+      },
+      "url": "https://packages.unity.com"
+    },
     "com.unity.searcher": {
       "version": "4.9.5",
       "depth": 2,
@@ -155,6 +226,13 @@
         "com.unity.searcher": "4.9.5",
         "com.unity.graph-authoring": "1.0.0"
       }
+    },
+    "com.unity.sysroot.base": {
+      "version": "1.1.1",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
     },
     "com.unity.test-framework": {
       "version": "1.9.0",
@@ -185,9 +263,32 @@
         "com.unity.modules.particlesystem": "1.0.0"
       }
     },
+    "com.unity.toolchain.linux-x86_64-linux": {
+      "version": "1.1.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.sysroot.base": "1.1.1"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.modules.accessibility": {
+      "version": "1.0.0",
+      "depth": 4,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.androidjni": {
+      "version": "1.0.0",
+      "depth": 3,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
     "com.unity.modules.animation": {
       "version": "1.0.0",
-      "depth": 2,
+      "depth": 1,
       "source": "builtin",
       "dependencies": {}
     },
@@ -205,6 +306,18 @@
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.animation": "1.0.0"
       }
+    },
+    "com.unity.modules.hierarchycore": {
+      "version": "1.0.0",
+      "depth": 4,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.imageconversion": {
+      "version": "1.0.0",
+      "depth": 2,
+      "source": "builtin",
+      "dependencies": {}
     },
     "com.unity.modules.imgui": {
       "version": "1.0.0",
@@ -226,9 +339,17 @@
     },
     "com.unity.modules.physics": {
       "version": "1.0.0",
-      "depth": 2,
+      "depth": 1,
       "source": "builtin",
       "dependencies": {}
+    },
+    "com.unity.modules.screencapture": {
+      "version": "1.0.0",
+      "depth": 3,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.imageconversion": "1.0.0"
+      }
     },
     "com.unity.modules.terrain": {
       "version": "1.0.0",
@@ -243,6 +364,26 @@
       "dependencies": {
         "com.unity.modules.physics": "1.0.0",
         "com.unity.modules.terrain": "1.0.0"
+      }
+    },
+    "com.unity.modules.ui": {
+      "version": "1.0.0",
+      "depth": 4,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.uielements": {
+      "version": "1.0.0",
+      "depth": 3,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.hierarchycore": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.accessibility": "1.0.0"
       }
     }
   }

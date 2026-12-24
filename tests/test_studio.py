@@ -7,6 +7,20 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 class StudioTests(unittest.TestCase):
+    def test_unity_asset_metadata_is_not_corrupt(self):
+        for path in (ROOT / 'Assets').rglob('*.meta'):
+            with self.subTest(path=path):
+                data = path.read_text(encoding='utf-8-sig')
+                self.assertNotIn(chr(0), data)
+                self.assertEqual(len(re.findall(r'^guid: [0-9a-f]{32}$', data, re.M)), 1)
+        for path in (ROOT / 'Assets').rglob('*.asset'):
+            with self.subTest(path=path):
+                self.assertTrue(path.read_bytes().strip(bytes([0])))
+        ignores = (ROOT / '.gitignore').read_text().splitlines()
+        for name in ('UniversalRenderPipelineGlobalSettings.asset', 'DefaultVolumeProfile.asset'):
+            self.assertIn('/Assets/' + name, ignores)
+            self.assertIn('/Assets/' + name + '.meta', ignores)
+
     def test_editor_and_pins(self):
         version_fields = dict(line.split(': ', 1) for line in
                               (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text().splitlines()

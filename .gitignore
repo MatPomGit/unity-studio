@@ -110,3 +110,9 @@ Thumbs.db
 
 /Assets/GeneratedVehicles/
 /Assets/LocalModels/
+
+# Unity odtwarza lokalne domyślne zasoby URP podczas importu
+/Assets/UniversalRenderPipelineGlobalSettings.asset
+/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
+/Assets/DefaultVolumeProfile.asset
+/Assets/DefaultVolumeProfile.asset.meta
