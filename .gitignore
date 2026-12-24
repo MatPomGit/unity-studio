@@ -107,3 +107,6 @@ Thumbs.db
 # Zaimportowane grafiki referencyjne (nie dystrybuować plików źródłowych osób trzecich)
 /Assets/GeneratedMaterials/Reference-*/
 /Assets/GeneratedMaterials/Reference-*.meta
+
+/Assets/GeneratedVehicles/
+/Assets/LocalModels/

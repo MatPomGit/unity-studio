@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','ConfigureProfiles','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','ConfigureProfiles','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','PrepareVehicles','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -184,6 +184,10 @@ if ($Action -eq 'ImportVisuals') {
 }
 if ($Action -eq 'PrepareCharacters') {
     Invoke-EditorJob 'MatPom.Characters.Editor.CharacterIntake.PrepareInbox'
+    return
+}
+if ($Action -eq 'PrepareVehicles') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioVehicleStudy.Create'
     return
 }
 if ($Action -eq 'PrepareModels') {

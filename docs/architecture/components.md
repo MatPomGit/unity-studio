@@ -7,7 +7,9 @@ Mapa powiązań uzupełniająca [ARCHITECTURE.md](../../ARCHITECTURE.md) (bez du
 
 ## Zależności od bibliotek (`lib-*`)
 
-* Nagrania i profile: `lib-cinematic`
+* Nagrania, optyka i profile: `lib-cinematic`
+* Choreografia neutralnych pojazdów: `lib-vehicles`
+* Opcjonalna postprodukcja gotowego obrazu: `lib-imaging`
 * Adaptacja modeli: `lib-assets`
 * Krajobrazy: `lib-landscape` (zweryfikuj pisownię w `Packages/manifest.json`)
 * Efekty wizualne: `lib-vfx`

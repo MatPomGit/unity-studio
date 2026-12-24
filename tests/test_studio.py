@@ -24,7 +24,7 @@ class StudioTests(unittest.TestCase):
         self.assertRegex(manifest['com.matpom.characters'], r'^https://github\.com/MatPomGit/lib-characters\.git\?path=/Packages/com\.matpom\.characters#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.materials'], r'^https://github\.com/MatPomGit/lib-materials\.git\?path=/Packages/com\.matpom\.materials#[0-9a-f]{40}$')
         self.assertCountEqual(json.loads((ROOT / 'Packages/manifest.json').read_text())['testables'],
-                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape', 'com.matpom.vfx', 'com.matpom.characters', 'com.matpom.materials'])
+                              ['com.matpom.cinematic', 'com.matpom.assets', 'com.matpom.landscape', 'com.matpom.vfx', 'com.matpom.characters', 'com.matpom.materials', 'com.matpom.vehicles', 'com.matpom.imaging'])
 
     def test_model_intake_is_local_and_batch_callable(self):
         script = (ROOT / 'studio.ps1').read_text()
@@ -80,6 +80,17 @@ class StudioTests(unittest.TestCase):
         self.assertIn('packages-lock.json', code)
         self.assertIn('ConfirmSavedScenes()', code)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text().splitlines())
+
+    def test_vehicle_study_and_imaging_have_distinct_owners(self):
+        manifest = json.loads((ROOT / 'Packages/manifest.json').read_text())['dependencies']
+        for name in ('vehicles', 'imaging'):
+            self.assertRegex(manifest['com.matpom.' + name], r'^https://github\.com/MatPomGit/lib-' + name + r'\.git\?path=/Packages/com\.matpom\.' + name + r'#[0-9a-f]{40}$')
+        code = (ROOT / 'Assets/Studio/Editor/StudioVehicleStudy.cs').read_text()
+        self.assertIn('VehicleDemoBuilder.CreateDemoAsset()', code)
+        self.assertIn('CameraAnchor', code)
+        self.assertIn('CameraOptics.ApplyLens', code)
+        self.assertIn('PrepareVehicles', (ROOT / 'studio.ps1').read_text())
+        self.assertFalse(any((ROOT / 'Assets').rglob('NeuralFinishing.cs')))
 
     def test_reference_visuals_are_local_and_opt_in(self):
         script = (ROOT / 'studio.ps1').read_text()
