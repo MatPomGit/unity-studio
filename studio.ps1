@@ -200,11 +200,18 @@ if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
     if ($Action -eq 'Test') {
         Invoke-UpmValidation -RequireLock
         $acceptanceLockHash = (Get-FileHash -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -Algorithm SHA256).Hash
+        $receiptId = [Guid]::NewGuid().ToString('N')
+        $receiptArgument = "-studioWorkspaceReceipt $receiptId"
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspaceForAcceptance' $receiptArgument
+        if (-not (Test-Path -LiteralPath (Join-Path $output "workspace-$receiptId.txt") -PathType Leaf)) {
+            throw 'Missing workspace acceptance receipt from the first Editor process.'
+        }
+    } else {
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
     }
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
     Invoke-UpmValidation -RequireLock
     if ($Action -eq 'Test') {
-        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspaceReuse'
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspaceReuse' $receiptArgument
         $Action = 'EditTests'
     } else {
         Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
@@ -224,15 +231,18 @@ if ($Action -eq 'EditTests') {
         [int]$report.'test-run'.inconclusive -ne 0) { throw "EditMode test report was not passing: $result" }
     $manifest = Get-Content -LiteralPath (Join-Path $root 'Packages/manifest.json') -Raw | ConvertFrom-Json
     $suites = @($report.SelectNodes("//test-suite[@type='Assembly']"))
+    $expectedAssemblies = @('UnityStudio.Tests.EditMode')
     foreach ($package in $manifest.testables) {
         $suffix = $package.Substring('com.matpom.'.Length)
         $title = (($suffix -split '[.-]' | ForEach-Object { $_.Substring(0,1).ToUpperInvariant() + $_.Substring(1) }) -join '')
-        $assembly = "MatPom.$title.Editor.Tests"
+        $expectedAssemblies += "MatPom.$title.Editor.Tests"
+    }
+    foreach ($assembly in $expectedAssemblies) {
         $matching = @($suites | Where-Object {
             ($_.name -eq $assembly -or $_.name -eq "$assembly.dll" -or $_.fullname -eq $assembly) -and
             $_.result -eq 'Passed' -and [int]$_.passed -gt 0
         })
-        if ($matching.Count -eq 0) { throw "Missing passing EditMode assembly for $package. See $result" }
+        if ($matching.Count -eq 0) { throw "Missing passing EditMode assembly $assembly. See $result" }
     }
     Invoke-UpmValidation -RequireLock
     if ($acceptanceLockHash -and (Get-FileHash -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -Algorithm SHA256).Hash -ne $acceptanceLockHash) {

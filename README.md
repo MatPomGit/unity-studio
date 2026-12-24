@@ -27,8 +27,8 @@ powershell -NoProfile -File .\studio.ps1 -Action Open
 * `Open` — przygotowuje pełny workspace i otwiera scenę `GardenStudy` (ponowne uruchomienie korzysta z gotowego zestawu dla tej samej konfiguracji bez nadpisywania scen, materiałów i profili).
 * `PrepareAll` — przygotowuje cały workspace bez otwierania okna edytora.
 * `NewWorkspace` — generuje osobny zestaw; `Initialize` — inicjalizuje wyłącznie bazę.
-* `Test` — przygotowuje workspace, sprawdza ponowienie bez zmiany manifestu/sceny/kolejek, weryfikuje lockfile i uruchamia testy `EditMode`. GPU/Recorder odbieraj osobno.
-* `EditTests` — uruchamia testy NUnit `EditMode` sześciu bibliotek i wymaga niepustego raportu XML.
+* `Test` — przygotowuje workspace, zapisuje lokalny dowód pierwszego przygotowania i sprawdza jego zgodność przed i po ponowieniu, weryfikuje lockfile i uruchamia testy `EditMode`. GPU/Recorder odbieraj osobno.
+* `EditTests` — uruchamia testy NUnit `EditMode` Studio i sześciu bibliotek i wymaga niepustego raportu XML.
 * `-UnityEditorPath` — pozwala wskazać inną lokalizację tej samej wersji Editora.
 * Artefakty lokalne: nagrania w `renders/`, logi w `outputs/`.
 

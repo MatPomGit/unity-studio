@@ -106,12 +106,30 @@ class StudioTests(unittest.TestCase):
     def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
-        self.assertIn("StudioWorkspace.VerifyWorkspaceReuse", script)
+        first = "StudioWorkspace.PrepareWorkspaceForAcceptance"
+        second = "StudioWorkspace.VerifyWorkspaceReuse"
+        self.assertLess(script.index(first), script.index(second))
+        for method in (first, second):
+            self.assertIn(method + "' $receiptArgument", script)
+        self.assertIn("workspace-$receiptId.txt", script)
         self.assertIn("$acceptanceLockHash", script)
         self.assertIn("UPM lockfile changed during workspace acceptance", script)
-        self.assertIn("WorkspaceSnapshot(before)", code)
-        self.assertIn("var after = Prepare(false)", code)
-        self.assertIn("SequenceEqual(WorkspaceSnapshot(after))", code)
+        self.assertIn("File.ReadAllLines(AcceptanceReceiptPath())", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, before)", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, after)", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, verified)", code)
+        self.assertLess(code.index("VerifyWorkspaceSnapshot(expected, before)"),
+                        code.index("var after = Prepare(false)"))
+        self.assertIn("expected.SequenceEqual(WorkspaceSnapshot(workspace))", code)
+
+    def test_editmode_requires_studio_and_library_assemblies(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        asmdef = json.loads((ROOT / 'Assets/Studio/Tests/EditMode/UnityStudio.Tests.EditMode.asmdef').read_text())
+        self.assertIn("$expectedAssemblies = @('" + asmdef['name'] + "')", script)
+        self.assertIn('$expectedAssemblies += "MatPom.$title.Editor.Tests"', script)
+        self.assertIn('foreach ($assembly in $expectedAssemblies)', script)
+        self.assertIn("$_.result -eq 'Passed' -and [int]$_.passed -gt 0", script)
+        self.assertIn('if ($matching.Count -eq 0) { throw', script)
 
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()

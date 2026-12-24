@@ -4,7 +4,7 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 
 ## Unreleased
 
-* Weryfikacja wersji Unity na podstawie ProjectVersion.txt zamiast dawnego 6000.7.0f1. Test sprawdza ponowne przygotowanie workspace oraz integralność lockfile.
+* Weryfikacja wersji Unity na podstawie ProjectVersion.txt zamiast dawnego 6000.7.0f1. Test porównuje dowód workspace między procesami, sprawdza lockfile oraz wymaga testów Studio i sześciu bibliotek.
 
 ### Dodano
 * Wydzielenie modułów `.asmdef` w `Assets/Studio/` (`Runtime`, `Editor`, `Tests/EditMode`, `Tests/PlayMode`) o jednokierunkowym grafie zależności.
