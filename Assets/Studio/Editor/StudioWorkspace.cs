@@ -273,7 +273,7 @@ namespace MatPom.Studio.Editor
             var scene = EditorSceneManager.OpenScene(workspace.scene, OpenSceneMode.Additive);
             try
             {
-                if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate studio scene.");
+                if (!StudioBootstrap.TryActivateScene(scene)) throw new InvalidOperationException("Cannot activate studio scene.");
                 var terrain = SceneComponents<Terrain>(scene);
                 if (terrain.Length == 0) throw new InvalidDataException("Landscape contains no Terrain.");
                 // Isolate height assets so the example can be sculpted without changing the landscape original.

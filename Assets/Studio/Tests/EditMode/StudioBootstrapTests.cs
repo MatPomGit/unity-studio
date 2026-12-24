@@ -20,6 +20,7 @@ namespace UnityStudio.Tests.EditMode
             var unsaved = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             Scene added = default;
             string saved = null;
+            string stagingPath = AssetDatabase.GenerateUniqueAssetPath(StudioWorkspace.Root + "/BootstrapDemoTest.unity");
             try
             {
                 var marker = new GameObject("Acceptance marker");
@@ -38,8 +39,10 @@ namespace UnityStudio.Tests.EditMode
                 Assert.That(unsaved.isDirty, Is.False);
                 Assert.That(SceneManager.GetSceneByPath(original.path).isLoaded, Is.True);
                 added = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                StudioBootstrap.ActivateNewAdditiveScene(ref added, stagingPath);
                 Assert.That(added.IsValid(), Is.True);
                 Assert.That(added.isLoaded, Is.True);
+                Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(added));
             }
             finally
             {
@@ -47,6 +50,7 @@ namespace UnityStudio.Tests.EditMode
                 if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original);
                 if (unsaved.IsValid() && unsaved.isLoaded) EditorSceneManager.CloseScene(unsaved, true);
                 if (!string.IsNullOrEmpty(saved)) AssetDatabase.DeleteAsset(saved);
+                if (File.Exists(stagingPath)) AssetDatabase.DeleteAsset(stagingPath);
             }
         }
 

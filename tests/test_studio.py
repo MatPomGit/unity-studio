@@ -118,6 +118,11 @@ class StudioTests(unittest.TestCase):
         self.assertLess(render.index('var workspace = Prepare(false)'), render.index('if (selectWorkspace)'))
         self.assertIn('EditorSceneManager.OpenPreviewScene(DemoPath)', code)
         self.assertIn('EditorSceneManager.ClosePreviewScene(scene)', code)
+        self.assertIn('ActivateNewAdditiveScene(ref scene, stagingPath)', code)
+        self.assertIn('EditorSceneManager.SaveScene(scene, stagingPath)', code)
+        self.assertIn('EditorSceneManager.OpenScene(stagingPath, OpenSceneMode.Additive)', code)
+        self.assertIn('scene.isLoaded && SceneManager.GetActiveScene() == scene', code)
+        self.assertIn('StudioBootstrap.TryActivateScene(scene)', workspace)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text())
 
     def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):

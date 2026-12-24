@@ -224,13 +224,37 @@ namespace MatPom.Studio.Editor
             volume.sharedProfile = profile;
         }
 
+        public static bool TryActivateScene(Scene scene)
+        {
+            if (!scene.IsValid()) return false;
+            if (SceneManager.GetActiveScene() != scene && !SceneManager.SetActiveScene(scene)) return false;
+            return scene.isLoaded && SceneManager.GetActiveScene() == scene;
+        }
+
+        // Match the package builders: a newly-created additive scene may need to be
+        // saved and reopened before it can become active on a batch Editor.
+        public static void ActivateNewAdditiveScene(ref Scene scene, string stagingPath)
+        {
+            if (TryActivateScene(scene)) return;
+            if (!EditorSceneManager.SaveScene(scene, stagingPath))
+                throw new IOException("Cannot initialize the temporary demo scene.");
+            if (scene.IsValid() && !EditorSceneManager.CloseScene(scene, true))
+                throw new IOException("Cannot close the temporary demo scene.");
+            scene = EditorSceneManager.OpenScene(stagingPath, OpenSceneMode.Additive);
+            if (!TryActivateScene(scene))
+                throw new InvalidOperationException("Cannot activate saved demo scene: " + stagingPath);
+        }
+
         private static void CreateDemo()
         {
             var original = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Folder("Assets", "GeneratedStudio");
+            string stagingPath = AssetDatabase.GenerateUniqueAssetPath(StudioWorkspace.Root + "/BootstrapDemo.unity");
+            var scene = default(Scene);
             try
             {
-                if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate demo scene.");
+                scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                ActivateNewAdditiveScene(ref scene, stagingPath);
                 var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
                 ground.name = "Ground";
                 ground.transform.localScale = new Vector3(300f, 1f, 300f);
@@ -264,7 +288,13 @@ namespace MatPom.Studio.Editor
             finally
             {
                 try { if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original); }
-                finally { if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true); }
+                finally
+                {
+                    if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true);
+                    if (!SceneManager.GetSceneByPath(stagingPath).isLoaded && File.Exists(stagingPath) &&
+                        !AssetDatabase.DeleteAsset(stagingPath))
+                        Debug.LogWarning("Temporary demo scene retained: " + stagingPath);
+                }
             }
         }
 

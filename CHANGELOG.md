@@ -4,7 +4,7 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 
 ## Unreleased
 
-* Pierwszy start zapisuje nienazwany kontekst sceny w lokalnym obszarze roboczym przed generowaniem addytywnym. Nie nadpisuje scen użytkownika.
+* Pierwszy start zapisuje nienazwany kontekst sceny w lokalnym obszarze roboczym przed generowaniem addytywnym. Nie nadpisuje scen użytkownika. Przy problemie aktywacji zapisuje i otwiera ponownie tymczasową scenę.
 
 * Weryfikacja wersji Unity na podstawie ProjectVersion.txt zamiast dawnego 6000.7.0f1. Test porównuje dowód workspace między procesami, sprawdza lockfile oraz wymaga testów Studio i sześciu bibliotek.
 
