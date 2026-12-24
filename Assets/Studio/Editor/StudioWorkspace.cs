@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using MatPom.Assets.Editor;
 using MatPom.Characters.Editor;
 using MatPom.Cinematic.Editor;
@@ -408,6 +409,31 @@ namespace MatPom.Studio.Editor
             var report = QueueValidation.Preflight(Require<CinematicRenderQueue>(path));
             report.Log();
             report.ThrowIfInvalid();
+        }
+
+        // Used by the bounded Test action after a separate PrepareWorkspace Editor run.
+        public static void VerifyWorkspaceReuse()
+        {
+            EnsureIdle();
+            var before = Existing();
+            ValidatePaths(before);
+            var snapshot = WorkspaceSnapshot(before);
+            var after = Prepare(false);
+            if (before.scene != after.scene || before.packageFingerprint != after.packageFingerprint)
+                throw new InvalidDataException("Repeated preparation selected a different workspace.");
+            VerifyWorkspace();
+            if (!snapshot.SequenceEqual(WorkspaceSnapshot(after)))
+                throw new IOException("Repeated preparation or verification changed workspace files.");
+            Debug.Log("Studio workspace reuse: PASS; identity, manifest, scene and both queues unchanged.");
+        }
+
+        static string[] WorkspaceSnapshot(Workspace workspace)
+        {
+            var paths = new[] { Path.Combine(Path.GetDirectoryName(workspace.scene), "workspace.json"),
+                workspace.scene, workspace.previewQueue, workspace.filmQueue };
+            using (var sha = SHA256.Create())
+                return paths.Select(path => path + "|" + File.GetLastWriteTimeUtc(path).Ticks + "|" +
+                    Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path)))).ToArray();
         }
 
         [MenuItem("Tools/Studio/Verify Workspace")]

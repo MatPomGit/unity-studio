@@ -27,7 +27,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Open
 * `Open` — przygotowuje pełny workspace i otwiera scenę `GardenStudy` (ponowne uruchomienie korzysta z gotowego zestawu dla tej samej konfiguracji bez nadpisywania scen, materiałów i profili).
 * `PrepareAll` — przygotowuje cały workspace bez otwierania okna edytora.
 * `NewWorkspace` — generuje osobny zestaw; `Initialize` — inicjalizuje wyłącznie bazę.
-* `Test` — sprawdza import, kolejki i uruchamia testy `EditMode`.
+* `Test` — przygotowuje workspace, sprawdza ponowienie bez zmiany manifestu/sceny/kolejek, weryfikuje lockfile i uruchamia testy `EditMode`. GPU/Recorder odbieraj osobno.
 * `EditTests` — uruchamia testy NUnit `EditMode` sześciu bibliotek i wymaga niepustego raportu XML.
 * `-UnityEditorPath` — pozwala wskazać inną lokalizację tej samej wersji Editora.
 * Artefakty lokalne: nagrania w `renders/`, logi w `outputs/`.
@@ -96,7 +96,7 @@ Aby przygotować plan rejestracji (wypisuje JSON bez zapisywania plików):
 py scripts/register_library.py com.matpom.lighting --repository lib-lighting --sha <pelny-40-znakowy-SHA>
 ```
 
-Po weryfikacji pakietu zgłoś zmianę przez `PR`, wygeneruj lockfile w Unity (nie ręcznie), uruchom `py scripts/validate_upm.py --require-lock` oraz testy `EditMode`. Statyczna walidacja nie zastępuje kompilacji Unity.
+Po czystym imporcie sprawdź istniejący lockfile. Zmianę wygenerowaną przez Unity zgłoś przez `PR` tylko wtedy, gdy jest uzasadniona. Uruchom `py scripts/validate_upm.py --require-lock` oraz testy `EditMode`. Statyczna walidacja nie zastępuje kompilacji Unity.
 
 ## Dokumentacja i zasady
 

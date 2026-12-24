@@ -95,6 +95,24 @@ class StudioTests(unittest.TestCase):
         self.assertIn('report.txt', code)
         self.assertIn('/Assets/GeneratedMaterials/Reference-*/', (ROOT / '.gitignore').read_text().splitlines())
 
+    def test_project_version_is_canonical_for_bootstrap(self):
+        code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
+        version = (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text().splitlines()[0].split(': ', 1)[1]
+        component = json.loads((ROOT / 'config/component.json').read_text())
+        self.assertIn('VerifyEditorVersion(File.ReadAllText("ProjectSettings/ProjectVersion.txt"), Application.unityVersion)', code)
+        self.assertNotRegex(code, r'Application\.unityVersion\s*[!=]=\s*"6000\.')
+        self.assertEqual('Unity ' + version, component['runtime'])
+
+    def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        self.assertIn("StudioWorkspace.VerifyWorkspaceReuse", script)
+        self.assertIn("$acceptanceLockHash", script)
+        self.assertIn("UPM lockfile changed during workspace acceptance", script)
+        self.assertIn("WorkspaceSnapshot(before)", code)
+        self.assertIn("var after = Prepare(false)", code)
+        self.assertIn("SequenceEqual(WorkspaceSnapshot(after))", code)
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()

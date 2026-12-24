@@ -194,11 +194,21 @@ if ($Action -eq 'NewWorkspace') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.CreateNewWorkspace'
     return
 }
+# The committed lock is the acceptance reference; do not silently rewrite it.
+$acceptanceLockHash = $null
 if ($Action -in @('PrepareAll','Test','Open','RenderPreview','RenderFilm')) {
+    if ($Action -eq 'Test') {
+        Invoke-UpmValidation -RequireLock
+        $acceptanceLockHash = (Get-FileHash -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -Algorithm SHA256).Hash
+    }
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.PrepareWorkspace'
     Invoke-UpmValidation -RequireLock
-    Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
-    if ($Action -eq 'Test') { $Action = 'EditTests' }
+    if ($Action -eq 'Test') {
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspaceReuse'
+        $Action = 'EditTests'
+    } else {
+        Invoke-EditorJob 'MatPom.Studio.Editor.StudioWorkspace.VerifyWorkspace'
+    }
     if ($Action -eq 'PrepareAll') { return }
 }
 if ($Action -eq 'EditTests') {
@@ -225,7 +235,11 @@ if ($Action -eq 'EditTests') {
         if ($matching.Count -eq 0) { throw "Missing passing EditMode assembly for $package. See $result" }
     }
     Invoke-UpmValidation -RequireLock
+    if ($acceptanceLockHash -and (Get-FileHash -LiteralPath (Join-Path $root 'Packages/packages-lock.json') -Algorithm SHA256).Hash -ne $acceptanceLockHash) {
+        throw 'UPM lockfile changed during workspace acceptance. Review the difference; no files were reset.'
+    }
     Write-Host "EditMode tests passed: $result"
+    if ($acceptanceLockHash) { Write-Host 'Workspace reuse and lock verification: PASS. GPU/Recorder: NOT_RUN.' }
     return
 }
 if ($Action -eq 'Initialize') {

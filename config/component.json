@@ -11,7 +11,7 @@
   "platforms": [
     "windows"
   ],
-  "runtime": "Unity 6000.7.0f1",
+  "runtime": "Unity 6000.7.1f1",
   "interface_types": [
     "unity-editor",
     "powershell"
