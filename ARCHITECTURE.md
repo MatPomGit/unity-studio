@@ -6,9 +6,9 @@
 
 * **`Assets/Studio/Editor`:** generuje zasoby przez API Unity (bez ręcznego tworzenia YAML) oraz udostępnia akcje integrujące biblioteki `lib-*`.
 * **`Assets/Studio/Runtime`:** zawiera wyłącznie powiązanie zapisanego klipu z `PlayableDirector` w neutralnym przykładzie (`StudioClipAsset`).
-* **`Packages/manifest.json`:** deklaracja wersji pakietów (w tym przypiętych commitów); `packages-lock.json` jest zapisywany przez Unity.
+* **`Packages/manifest.json`:** deklaracja wersji pakietów (w tym przypiętych commitów); `packages-lock.json` jest już zapisany przez Unity; sprawdź go w czystym imporcie.
 * **`ProjectSettings/ProjectVersion.txt`:** wymagana wersja instalacji Unity Editor.
-* **`tools/studio.ps1`:** lokalna instalacja, test importu oraz uruchamianie testów w trybie `-batchmode`.
+* **`studio.ps1`:** lokalna instalacja, test importu oraz uruchamianie testów w trybie `-batchmode`.
 
 ## 2. Odpowiedzialność bibliotek (`lib-*`)
 

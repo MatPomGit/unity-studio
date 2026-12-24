@@ -4,61 +4,61 @@ Plan wspólny Unity Studio i sześciu bibliotek, 2026-12-24. Cel: lokalne studio
 
 Stan bazowy: Studio 0.3.0, Editor 6000.7.1f1 z ProjectVersion.txt, URP 17.7.0, Recorder 5.1.8. Sześć pakietów przypiętych do commitów. Dwa piny równe main, cztery wcześniejsze piny mają identyczne drzewa. CI Studio 40/40 EditMode i 1/1 PlayMode na Linux/llvmpipe. Windows/RTX 4080 i rejestracja Recorder na rzeczywistym GPU: NOT_RUN. Nie utożsamiaj testów z jakością finalnego obrazu.
 
-Zadania w Issues, wersje w Milestones, jeden PR na spójny etap. Odhaczaj tylko potwierdzone kryteria z dowodem. Postęp: `python scripts/roadmap_progress.py`.
+Zadania w Issues, wersje w Milestones, jeden PR na spójny etap. Odhaczaj tylko potwierdzone kryteria z dowodem. Postęp: `python scripts/roadmap_progress.py` mierzy udział spełnionych kryteriów, nie nakład ani jakość.
 
 ## Kolejność rozwoju
 
 | Wydanie robocze | Rezultat | Szacunkowy nakład |
 | --- | --- | --- |
-| 0.4.0 | Odbiór istniejącego przepływu na Andromedzie; profile i kolejki, film oraz zdjęcie | 1–2 sesje |
-| 0.5.0 | Wygodny model pracy nad ujęciami; import rekwizytów, materiałów, postaci i dekoracji | 3–5 sesji |
-| 0.6.0 | Wizualna jakość kompozycji, roślinności, oświetlenia i pasywnych VFX; pomiary Draft/Film | 3–5 sesji |
-| 1.0.0 | Stabilny, powtarzalny pakiet z odbiorem, dokumentacją i licencjami | 2–3 sesje |
+| 0.4.0 | M0–M2: odbiór istniejących kolejek i rozszerzony smoke na Andromedzie | 1–2 sesje |
+| 0.5.0 | M3: integracja istniejącego UI i scen oraz sześciu pakietów | 3–5 sesji |
+| 0.6.0 | M4–M5: wizualny odbiór, benchmark Draft/Film i gotowe sceny | 3–5 sesji |
+| 1.0.0 | M6–M7: pełny odbiór RC, autoryzowane wydanie i ponowna instalacja | 2–3 sesje |
 
-Są to propozycje kolejnych wersji i prac, nie potwierdzone terminy. Najpierw zbadaj rzeczywiste blokery i popraw je w minimalnym zakresie. SemVer bibliotek jest niezależny od numeru Studio.
+Przejście do kolejnej wersji dopiero po zaliczeniu przypisanych kryteriów; nie wydawaj automatycznie. Są to propozycje, nie potwierdzone terminy. Najpierw zbadaj rzeczywiste blokery i popraw je w minimalnym zakresie. SemVer bibliotek jest niezależny od numeru Studio.
 
 ## M0 Koncepcja
 
 - [x] M0.1 Cel, role bibliotek i przepływ autorski opisane w architekturze oraz README. | evidence: https://github.com/MatPomGit/unity-studio/commit/94146d7ab3c514a38d0ae61c5bbe2078af247449
-- [ ] M0.2 Zatwierdź cel MVP: świeży klon, jedno polecenie PrepareAll/Open, neutralna scena, testowy film 1080p i zdjęcie; następnie finalne 4K.
+- [ ] M0.2 Zatwierdź cel MVP: świeży klon, jedno polecenie PrepareAll/Open, neutralna scena, test istniejących kolejek i zdjęcia; rozszerzony test 1080p i finalny film 4K jako osobne bramki.
 
 ## M1 Architektura
 
 - [x] M1.1 Walidacja struktury, metadanych, dokumentacji i spójności plików przechodzi na bazowym main. | evidence: https://github.com/MatPomGit/unity-studio/actions/runs/51492852137
 - [x] M1.2 Kontrakty sześciu bibliotek, zakresy ich odpowiedzialności i aktualne piny określone w manifestach i architekturze. | evidence: https://github.com/MatPomGit/unity-studio/commit/94146d7ab3c514a38d0ae61c5bbe2078af247449
-- [ ] M1.3 Ujednolić oznaczenia wersji Editor w dokumentacji z ProjectVersion.txt; wygenerować i zweryfikować lock przez rzeczywisty import.
+- [ ] M1.3 Ujednolić Editor 6000.7.1f1 z ProjectVersion.txt, root `studio.ps1`, wymagania aktywnej licencji, Git i Python (`py.exe`). Istniejący lockfile sprawdzić w czystym imporcie, odtworzyć tylko jeśli Unity zgłosi różnicę.
 
 ## M2 MVP
 
 - [ ] M2.1 Na Andromedzie uruchom Check, PrepareAll/Open, ponowienie i Test. Zachowaj istniejący workspace oraz wyniki z tym samym fingerprintem.
-- [ ] M2.2 Wygeneruj neutralny test 24 klatek 1920 × 1080 przy 24 FPS i jedno zdjęcie; preflight, liczba klatek, rozmiary i hashe mają przejść.
-- [ ] M2.3 Przerwij render i wznów tylko niedokończone ujęcia; brak mutacji wejściowych assetów i odtworzenie profilu edycji.
+- [ ] M2.2 Odbierz domyślne Preview: 12 klatek 640 × 360 @30 FPS (lub mniej wg klipu), Film 4K @30 FPS o długości gestu (~72 klatki) i Photo 4K. Osobno kopia kolejki: 24 klatki 1080p @24 FPS. Preflight, liczby, wymiary, hashe PASS.
+- [ ] M2.3 Przerwij kolejkę ≥2 ujęć po pierwszym zapieczętowanym; niezmienione receipt/hash/mtime ukończonego, osobna pełna próba nieukończonego, odrzucony uszkodzony receipt. Wejścia i układ scen bez zmian; bazowe renderery/pipeline przywrócone. Draft włącz ponownie jawnie.
 
 ## M3 Implementacja
 
 - [x] M3.1 Bazowe 40 testów EditMode wszystkich pakietów i 1 test PlayMode działają na Linux/llvmpipe (nie GPU). | evidence: https://github.com/MatPomGit/unity-studio/actions/runs/51492852111
-- [ ] M3.2 Jedno okno robocze scen i ujęć: kamery, Timeline, zakres czasu, profil, kolejka i status. Wykorzystaj istniejące API, zamiast nowej konfiguracji.
-- [ ] M3.3 Odbierz w osobnych etapach import modeli, paletę, fikcyjny krajobraz, neutralne gesty i pasywne efekty. Przypinaj tylko zaakceptowane rewizje.
+- [ ] M3.2 Jedno okno robocze Study/Workspace wywołuje panel kolejki należący do lib-cinematic. Kamera MainCamera i opcjonalny PlayableDirector ze sceny, zakres wynika z frames/FPS od t=0. StudioClipAsset to obecny autorski klip; ręczny Timeline Track weryfikuj osobno, bez drugiego runtime.
+- [ ] M3.3 Odbierz prawnie dopuszczone modele, palety, fikcyjne krajobrazy, neutralne gesty i pasywne efekty. Przed M4 przygotuj trzy sceny referencyjne: GardenStudy, szeroki krajobraz, scena postaci z efektami. Przypinaj tylko zaakceptowane rewizje.
 
 ## M4 Walidacja
 
-- [ ] M4.1 Pomiary na Andromedzie: 1080p Draft, cel p95 czasu klatki do 33,3 ms w referencyjnej scenie; zapis warunków, mediany, p95, VRAM i czasu importu.
-- [ ] M4.2 Film: 240 klatek 3840 × 2160 przy 24 FPS oraz zdjęcie 4K; weryfikacja PNG, opcjonalny lokalny MP4, kontrola wizualna cieni, tekstur, LOD, migotania i akcji Timeline.
-- [ ] M4.3 Odbiór przełączania Draft/LookDev/Film/Photo, awarii, wznowienia i powrotu do podglądu. Audyt licencji, kosztów i zależności.
+- [ ] M4.1 Benchmark GardenStudy: Windows/RTX 4080, 1920 × 1080 Draft, identyczna kamera, klip, assety, ustawienia, rozgrzewka i zapisany przebieg. Cel p95 ≤33,3 ms tylko dla tego benchmarku; zapisz medianę, p95, VRAM, czas importu i warunki.
+- [ ] M4.2 Przygotuj osobne neutralne ujęcie ≥10 s z faktyczną animacją (nie hold krótkiego gestu). Zapisz 240 klatek 4K @24 FPS i zdjęcie 4K, PNG/receipt, opcjonalny MP4; kontrola cieni, tekstur, LOD, migotania, timingu.
+- [ ] M4.3 Sprawdź Draft/LookDev/Film/Photo, awarie, wznowienie, przywrócenie zapisanego układu scen i bazowego pipeline/rendererów. Porównuj jawne presety VFX osobno od profilu Studio. Audyt przechodnich zależności, licencji i kosztów.
 
 ## M5 Użyteczność
 
 - [ ] M5.1 Świeży klon na Windows z zainstalowaną licencjonowaną wersją Unity uruchamia pełny workspace bez ręcznej konfiguracji generatora.
-- [ ] M5.2 Trzy krótkie neutralne sceny referencyjne: ogród, szeroki krajobraz i scena postaci z efektami. Zapisane przykłady oraz instrukcja jednego procesu.
+- [ ] M5.2 Udostępnij trzy wcześniej przygotowane i odebrane sceny referencyjne z M3.3–M4; jeden proces, zapisane przykłady, bez drugiego panelu renderowania.
 
 ## M6 Stabilizacja
 
-- [ ] M6.1 Zamknij rzeczywiste regresje; sprawdź lockfile, SemVer i kompatybilność wszystkich sześciu bibliotek, czysty import i niezależny review.
-- [ ] M6.2 Zabezpiecz integralność renderów, praw do zasobów i dokumentacji. Powtórz odbiór w Windows na dokładnej rewizji kandydata.
+- [ ] M6.1 Czysta instalacja RC na dokładnych pinach i lockfile, pełne testy 6× assembly EditMode oraz PlayMode, regresje integracji, SemVer/kompatybilność i niezależny review. Udokumentuj SHA, środowisko, polecenia i dowody.
+- [ ] M6.2 Powtórz odbiór Windows/GPU na dokładnym RC, integralność obrazów, audyt praw i zależności przechodnich, hash artefaktu; zatwierdzenie wydania osobno.
 
 ## M7 Wydanie stabilne
 
-- [ ] M7.1 Po odrębnej zgodzie wydaj stabilne 1.0.0 z identyfikowalnym artefaktem, instrukcją instalacji i sumami.
+- [ ] M7.1 Po osobnej zgodzie autoryzowane 1.0.0 jest faktycznie dostępne z identyfikowalnym artefaktem, instrukcją instalacji i sumami.
 - [ ] M7.2 Odbiorca otwiera świeży klon, przygotowuje neutralną scenę, nagrywa film i zdjęcie bez ręcznej konfiguracji generatora.
 
 ## Roadmapy bibliotek
