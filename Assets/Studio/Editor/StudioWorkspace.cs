@@ -390,11 +390,12 @@ namespace MatPom.Studio.Editor
                 throw new InvalidOperationException("Recorder requires an interactive graphics-capable Editor.");
             EnsureIdle();
             if (!ConfirmSavedScenes()) return;
+            // Prepare names an untitled context, so decide before it runs.
+            // QueueRunner must snapshot the author's setup, or GardenStudy for a new clean scene.
+            bool selectWorkspace = SceneManager.sceneCount == 1 &&
+                string.IsNullOrEmpty(SceneManager.GetActiveScene().path) && !SceneManager.GetActiveScene().isDirty;
             var workspace = Prepare(false);
-            // QueueRunner must snapshot the user's existing scene setup before opening any shot.
-            // A new, untouched empty scene has no saved path, so select the workspace only in that case.
-            if (SceneManager.sceneCount == 1 && string.IsNullOrEmpty(SceneManager.GetActiveScene().path) &&
-                !SceneManager.GetActiveScene().isDirty)
+            if (selectWorkspace)
                 EditorSceneManager.OpenScene(workspace.scene, OpenSceneMode.Single);
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path))

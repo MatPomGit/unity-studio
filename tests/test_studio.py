@@ -111,6 +111,11 @@ class StudioTests(unittest.TestCase):
         self.assertIn('!allowDirtyUntitled && untitled.Any(scene => scene.isDirty)', code)
         self.assertIn('AssetDatabase.GenerateUniqueAssetPath(path)', code)
         self.assertIn('EditorSceneManager.SaveScene(scene, target)', code)
+        self.assertNotIn('EditorSceneManager.OpenScene(path, OpenSceneMode.Single)', code)
+        workspace = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        render = workspace.split('static void RenderWorkspace(bool film)', 1)[1]
+        self.assertLess(render.index('bool selectWorkspace'), render.index('var workspace = Prepare(false)'))
+        self.assertLess(render.index('var workspace = Prepare(false)'), render.index('if (selectWorkspace)'))
         self.assertIn('EditorSceneManager.OpenPreviewScene(DemoPath)', code)
         self.assertIn('EditorSceneManager.ClosePreviewScene(scene)', code)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text())

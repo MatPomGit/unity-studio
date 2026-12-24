@@ -101,13 +101,6 @@ namespace MatPom.Studio.Editor
             Folder("Assets", "GeneratedStudio");
             if (!AssetDatabase.IsValidFolder(folder))
                 throw new IOException("Cannot create the local studio context folder.");
-            if (allowDirtyUntitled && untitled.Length == 1 && SceneManager.sceneCount == 1 && !untitled[0].isDirty &&
-                AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
-            {
-                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                return;
-            }
-
             foreach (var scene in untitled)
             {
                 string target = AssetDatabase.GenerateUniqueAssetPath(path);
