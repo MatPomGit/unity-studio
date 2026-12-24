@@ -28,7 +28,7 @@ powershell -NoProfile -File .\studio.ps1 -Action Open
 * `PrepareAll` — przygotowuje cały workspace bez otwierania okna edytora.
 * `NewWorkspace` — generuje osobny zestaw; `Initialize` — inicjalizuje wyłącznie bazę.
 * `Test` — przygotowuje workspace, zapisuje lokalny dowód pierwszego przygotowania i sprawdza jego zgodność przed i po ponowieniu, weryfikuje lockfile i uruchamia testy `EditMode`. GPU/Recorder odbieraj osobno.
-* `EditTests` — uruchamia testy NUnit `EditMode` Studio i sześciu bibliotek i wymaga niepustego raportu XML.
+* `EditTests` — uruchamia testy NUnit `EditMode` Studio i przypiętych bibliotek i wymaga niepustego raportu XML.
 * `-UnityEditorPath` — pozwala wskazać inną lokalizację tej samej wersji Editora.
 * Artefakty lokalne: nagrania w `renders/`, logi w `outputs/`.
 
@@ -71,6 +71,10 @@ Nagrywanie i narzędzia scen należą do przypiętej biblioteki [lib-cinematic](
 | [lib-vfx](https://github.com/MatPomGit/lib-vfx) | `GenerateVfx` / `Tools > VFX > Generate Selected` | `Assets/GeneratedVfx/` | 7 efektów sterowanych w Timeline |
 | [lib-characters](https://github.com/MatPomGit/lib-characters) | `PrepareCharacters` / `Tools > Characters > Prepare Inbox` | `Assets/CharacterInbox/`, `Assets/PreparedCharacters/` | Wymaga weryfikacji retargetingu w Animatorze |
 | [lib-materials](https://github.com/MatPomGit/lib-materials) | `GenerateMaterials` / `Tools > Materials > Generate Selected` | `Assets/GeneratedMaterials/` | Paleta 6 nieprzezroczystych materiałów URP Lit |
+| [lib-vehicles](https://github.com/MatPomGit/lib-vehicles) | `PrepareVehicles` / `Tools > Studio > Create Vehicle Study` | `Assets/GeneratedVehicles/` | Neutralny prefab, autorski klip, podążająca kamera i kolejka |
+| [lib-imaging](https://github.com/MatPomGit/lib-imaging) | `Tools > Imaging > Finish PNG Sequence` | `renders/`, `Assets/LocalModels/` | Opcjonalna obróbka SDR i lokalny ONNX |
+
+Optyka: `Tools > Cinematic > Studio > Camera optics`. Odczytaj i modyfikuj wygenerowaną kopię VolumeProfile. `PrepareVehicles` tworzy osobny VehicleStudy i VehicleQueue, bez nadpisywania GardenStudy. Kamera jest przypięta do wizualnego CameraAnchor.
 
 ## Paleta i lokalny import tekstur
 

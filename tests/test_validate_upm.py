@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.validate_upm import validate
+from scripts.validate_upm import validate, LINUX_ROOTS, LINUX_SYSROOT
 
 
 class UpmValidationTests(unittest.TestCase):
@@ -129,6 +129,38 @@ class UpmValidationTests(unittest.TestCase):
             "version": "1.0.0", "depth": 1, "dependencies": {}}
         self.write("packages-lock.json", self.lock)
         self.assertTrue(any("unreachable" in e for e in validate(self.root)[0]))
+
+    def add_linux_toolchain(self):
+        for name in LINUX_ROOTS | {LINUX_SYSROOT}:
+            base = name == LINUX_SYSROOT
+            self.lock["dependencies"][name] = {
+                "version": "1.1.1", "depth": 1 if base else 0,
+                "source": "registry", "url": "https://packages.unity.com",
+                "dependencies": {} if base else {LINUX_SYSROOT: "1.1.1"},
+            }
+
+    def test_implicit_linux_toolchain_matches_editor_graph(self):
+        self.add_linux_toolchain()
+        self.write("packages-lock.json", self.lock)
+        self.assertEqual(validate(self.root, True), ([], []))
+
+    def test_linux_toolchain_does_not_allow_arbitrary_edges(self):
+        self.add_linux_toolchain()
+        self.lock["dependencies"][LINUX_SYSROOT]["dependencies"]["orphan"] = "1.0.0"
+        self.lock["dependencies"]["orphan"] = {
+            "version": "1.0.0", "depth": 2, "dependencies": {}}
+        self.write("packages-lock.json", self.lock)
+        self.assertTrue(any("unreachable" in e for e in validate(self.root, True)[0]))
+
+    def test_partial_or_wrong_registry_toolchain_is_rejected(self):
+        self.add_linux_toolchain()
+        del self.lock["dependencies"]["com.unity.sdk.linux-arm64"]
+        self.write("packages-lock.json", self.lock)
+        self.assertTrue(validate(self.root, True)[0])
+        self.add_linux_toolchain()
+        self.lock["dependencies"][LINUX_SYSROOT]["url"] = "https://example.invalid"
+        self.write("packages-lock.json", self.lock)
+        self.assertTrue(validate(self.root, True)[0])
 
     def test_optional_future_library(self):
         name = "com.matpom.future-tools"

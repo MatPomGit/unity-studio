@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','ConfigureProfiles','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','ConfigureProfiles','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','PrepareVehicles','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -186,6 +186,10 @@ if ($Action -eq 'PrepareCharacters') {
     Invoke-EditorJob 'MatPom.Characters.Editor.CharacterIntake.PrepareInbox'
     return
 }
+if ($Action -eq 'PrepareVehicles') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioVehicleStudy.Create'
+    return
+}
 if ($Action -eq 'PrepareModels') {
     Invoke-EditorJob 'MatPom.Assets.Editor.ModelIntake.PrepareInbox'
     return
@@ -233,6 +237,11 @@ if ($Action -eq 'EditTests') {
     $suites = @($report.SelectNodes("//test-suite[@type='Assembly']"))
     $expectedAssemblies = @('UnityStudio.Tests.EditMode')
     foreach ($package in $manifest.testables) {
+        if ($package -eq 'com.matpom.imaging') {
+            # Imaging's test assembly intentionally does not use the .Editor.Tests suffix.
+            $expectedAssemblies += 'MatPom.Imaging.Tests'
+            continue
+        }
         $suffix = $package.Substring('com.matpom.'.Length)
         $title = (($suffix -split '[.-]' | ForEach-Object { $_.Substring(0,1).ToUpperInvariant() + $_.Substring(1) }) -join '')
         $expectedAssemblies += "MatPom.$title.Editor.Tests"

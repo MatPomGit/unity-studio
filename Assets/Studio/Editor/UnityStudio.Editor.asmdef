@@ -11,7 +11,9 @@
         "MatPom.Materials.Editor",
         "MatPom.Vfx.Editor",
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "MatPom.Vehicles.Editor",
+        "MatPom.Vehicles.Runtime"
     ],
     "includePlatforms": [
         "Editor"

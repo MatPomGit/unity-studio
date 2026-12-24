@@ -1,6 +1,6 @@
 # ROADMAP
 
-Plan wspólny Unity Studio i sześciu bibliotek, 2026-12-24. Cel: lokalne studio filmowe, jedno środowisko edycji i rejestracji, bez konieczności pracy w czasie rzeczywistym podczas finalnego renderu. Zachowaj KISS, URP i standard metrów; brak nowego renderera, serwera czy rozbudowy bibliotek na zapas.
+Plan wspólny Unity Studio i jego bibliotek, 2026-12-24. Cel: lokalne studio filmowe, jedno środowisko edycji i rejestracji, bez konieczności pracy w czasie rzeczywistym podczas finalnego renderu. Zachowaj KISS, URP i standard metrów; brak nowego renderera, serwera czy rozbudowy bibliotek na zapas.
 
 Stan bazowy: Studio 0.3.0, Editor 6000.7.1f1 z ProjectVersion.txt, URP 17.7.0, Recorder 5.1.8. Sześć pakietów przypiętych do commitów. Dwa piny równe main, cztery wcześniejsze piny mają identyczne drzewa. CI Studio 40/40 EditMode i 1/1 PlayMode na Linux/llvmpipe. Windows/RTX 4080 i rejestracja Recorder na rzeczywistym GPU: NOT_RUN. Nie utożsamiaj testów z jakością finalnego obrazu.
 
@@ -40,6 +40,8 @@ Przejście do kolejnej wersji dopiero po zaliczeniu przypisanych kryteriów; nie
 - [ ] M3.2 Jedno okno robocze Study/Workspace wywołuje panel kolejki należący do lib-cinematic. Kamera MainCamera i opcjonalny PlayableDirector ze sceny, zakres wynika z frames/FPS od t=0. StudioClipAsset to obecny autorski klip; ręczny Timeline Track weryfikuj osobno, bez drugiego runtime.
 - [ ] M3.3 Odbierz prawnie dopuszczone modele, palety, fikcyjne krajobrazy, neutralne gesty i pasywne efekty. Przed M4 przygotuj trzy sceny referencyjne: GardenStudy, szeroki krajobraz, scena postaci z efektami. Przypinaj tylko zaakceptowane rewizje.
 
+- [ ] M3.4 Konsumencki import Vehicles, Cinematic 0.2.0 i Imaging; pełne testy Unity na pinach, lockfile z Unity; osobne neutralne VehicleStudy i pochodna PNG.
+
 ## M4 Walidacja
 
 - [ ] M4.1 Benchmark GardenStudy: Windows/RTX 4080, 1920 × 1080 Draft, identyczna kamera, klip, assety, ustawienia, rozgrzewka i zapisany przebieg. Cel p95 ≤33,3 ms tylko dla tego benchmarku; zapisz medianę, p95, VRAM, czas importu i warunki.
@@ -65,7 +67,9 @@ Przejście do kolejnej wersji dopiero po zaliczeniu przypisanych kryteriów; nie
 
 | Pakiet | Odpowiedzialność i priorytet |
 | --- | --- |
-| [lib-cinematic](https://github.com/MatPomGit/lib-cinematic/blob/main/ROADMAP.md) | P0: profile, Timeline, Recorder, kontrola i wznawianie |
+| [lib-cinematic](https://github.com/MatPomGit/lib-cinematic/blob/main/ROADMAP.md) | P0: profile, optyka, Timeline, Recorder i receipt |
+| [lib-vehicles](https://github.com/MatPomGit/lib-vehicles/blob/main/ROADMAP.md) | P1: choreografia, klip i kamera |
+| [lib-imaging](https://github.com/MatPomGit/lib-imaging/blob/main/ROADMAP.md) | P2: postprodukcja, modele lokalne |
 | [lib-assets](https://github.com/MatPomGit/lib-assets/blob/main/ROADMAP.md) | P1: bezpieczne przygotowanie modeli i prefabów |
 | [lib-materials](https://github.com/MatPomGit/lib-materials/blob/main/ROADMAP.md) | P1: palety URP Lit, tekstury i kontrola praw |
 | [lib-landscape](https://github.com/MatPomGit/lib-landscape/blob/main/ROADMAP.md) | P2: fikcyjne krajobrazy, dekoracje i roślinność |

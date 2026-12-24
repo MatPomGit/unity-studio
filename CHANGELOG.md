@@ -4,6 +4,8 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 
 ## Unreleased
 
+* Integracja Vehicles i Imaging, generyczna scena pojazdu, optyka filmowa oraz zweryfikowany graf UPM z importu Unity. Usunięto uszkodzone lokalne zasoby URP; Unity odtwarza je podczas importu.
+
 * Cztery profile URP z jawnym postprocessingiem, HDR i jakością cieni. Akcja ConfigureProfiles aktualizuje istniejące profile na żądanie bez ponownego generowania scen.
 
 * Pierwszy start zapisuje nienazwany kontekst sceny w lokalnym obszarze roboczym przed generowaniem addytywnym. Nie nadpisuje scen użytkownika. Przy problemie aktywacji zapisuje i otwiera ponownie tymczasową scenę.

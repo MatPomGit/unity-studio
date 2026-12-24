@@ -17,6 +17,8 @@
 | Biblioteka | Zakres odpowiedzialności | Wywołanie ze Studio | Zasoby lokalne / wynik |
 | --- | --- | --- | --- |
 | `lib-cinematic` | Mechanizm profili i nagrań | profile / Recorder | `renders/`, `outputs/` |
+| `lib-vehicles` | Pasywna choreografia filmowa | prefab / klip | `Assets/GeneratedVehicles/` |
+| `lib-imaging` | Obróbka po nagraniu | SDR / lokalny ONNX | `renders/` |
 | `lib-assets` | `ModelIntake` i ogólny import modeli | `PrepareModels` | `Assets/PreparedModels/` |
 | `lib-landscape` | Fikcyjne krajobrazy dekoracyjne i zapis scen | `GenerateLandscape` | sceny lokalne |
 | `lib-vfx` | Niezależne prefaby efektów i scena pokazowa | `GenerateVfx` | przypięty commit pakietu |

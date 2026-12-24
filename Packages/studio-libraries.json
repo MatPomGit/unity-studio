@@ -24,6 +24,14 @@
     "com.matpom.cinematic": {
       "repository": "lib-cinematic",
       "required": true
+    },
+    "com.matpom.vehicles": {
+      "repository": "lib-vehicles",
+      "required": true
+    },
+    "com.matpom.imaging": {
+      "repository": "lib-imaging",
+      "required": false
     }
   }
 }
