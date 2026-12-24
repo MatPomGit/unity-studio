@@ -2,7 +2,16 @@
     "name": "UnityStudio.Editor",
     "rootNamespace": "UnityStudio.Editor",
     "references": [
-        "UnityStudio.Runtime"
+        "UnityStudio.Runtime",
+        "MatPom.Assets.Editor",
+        "MatPom.Characters.Editor",
+        "MatPom.Cinematic",
+        "MatPom.Cinematic.Editor",
+        "MatPom.Landscape.Editor",
+        "MatPom.Materials.Editor",
+        "MatPom.Vfx.Editor",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

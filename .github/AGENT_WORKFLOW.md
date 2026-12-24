@@ -2,7 +2,7 @@
 
 **Zakres:** wykonanie zadań w repozytorium `MatPomGit/unity-studio` z zachowaniem [nadrzędnego kontraktu](../AGENTS.md). Dokument nie nadaje uprawnień do kont, serwerów, publikacji ani GitHub Actions.
 
-## A. Rozpoznanie i przygotowanie (DoR)
+## A. Rozpoznanie i przygotowanie (Definition of Ready, DoR)
 
 1. Ustal gałąź bazową (`main`), jej `SHA`, bieżący `HEAD SHA` oraz stan lokalnego `git status`. Sprawdź otwarte `Issues`, `PR` (w tym drafty), aktywne lease (jeśli używa ich kontroler) i statusy CI.
 2. Wyszukaj istniejące `Issue` oraz gałąź dla danego rezultatu; nie duplikuj zgłoszeń ani nie przejmuj cudzych rezerwacji.
@@ -18,7 +18,7 @@
 
 ## C. Weryfikacja i niezależny przegląd
 
-* Dobór kontroli wynika z klasy ryzyka w `AGENTS.md`. Lokalnie używaj `tools/studio.ps1` (spójność `.meta` oraz testy `EditMode`/`PlayMode` w `-batchmode`), a w CI weryfikuj `.github/workflows/ci.yml`. Testy statyczne ani `EditMode` nie dowodzą działania na fizycznym urządzeniu.
+* Dobór kontroli wynika z klasy ryzyka w `AGENTS.md`. Lokalnie używaj `studio.ps1` (akcja `EditTests`); spójność `.meta` i PlayMode sprawdzaj w odpowiednich kontrolach CI, a w CI weryfikuj `.github/workflows/ci.yml`. Testy statyczne ani `EditMode` nie dowodzą działania na fizycznym urządzeniu.
 * Dla każdej kontroli zapisz: polecenie, środowisko, pełny `HEAD SHA`, identyfikator uruchomienia, wynik oraz jeden ze stanów (`PASS`, `FAIL`, `SKIPPED`, `UNAVAILABLE`, `NOT_RUN`, `NOT_APPLICABLE`). Po zmianie `HEAD SHA` powtórz dotknięte testy i recenzję.
 * **Niezależny przegląd:** autor implementacji nie zatwierdza własnego `PR` jako niezależnego. Jeśli recenzję wykonuje inna sesja agenta na tym samym koncie, jawnie to oznacz. `COMMENTED` z `ACCEPT` nie zastępuje wymaganego `APPROVED` ani reguł ochrony gałęzi.
 
@@ -32,7 +32,7 @@
 
 ## E. Zakończenie (DoD), blokady i handoff
 
-**DoD:** kryteria potwierdzone dowodami, spójny kod i dokumentacja (`CHANGELOG.md` w sekcji `Unreleased`, jeśli dotyczy), wymagany przegląd, scalenie oraz ewentualny dowód runtime/urządzenia. Etapy niewymagane oznacz `NOT_APPLICABLE`, brakujące jako `NOT_RUN` lub `UNAVAILABLE`.
+**Definition of Done (DoD):** kryteria potwierdzone dowodami, spójny kod i dokumentacja (`CHANGELOG.md` w sekcji `Unreleased`, jeśli dotyczy), wymagany przegląd, scalenie oraz ewentualny dowód runtime/urządzenia. Etapy niewymagane oznacz `NOT_APPLICABLE`, brakujące jako `NOT_RUN` lub `UNAVAILABLE`.
 
 Raport końcowy w `Issue`/`PR`:
 
