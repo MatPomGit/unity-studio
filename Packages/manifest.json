@@ -2,7 +2,7 @@
   "dependencies": {
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.recorder": "5.1.8",
-    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#25986ead98b4815d6ca3940f6afbc20577688530",
+    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#8493897204dde28470b72befee181d2246fb5b83",
     "com.matpom.assets": "https://github.com/MatPomGit/lib-assets.git?path=/Packages/com.matpom.assets#4cab93ee2dfab9cf1e88a395de0d956f2dff4625",
     "com.matpom.landscape": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#12dcefac63907cd0e6d6b1b694920495d29713bb",
     "com.matpom.vfx": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
