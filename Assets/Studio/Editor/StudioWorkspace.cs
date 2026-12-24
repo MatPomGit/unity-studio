@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using MatPom.Assets.Editor;
 using MatPom.Characters.Editor;
 using MatPom.Cinematic.Editor;
@@ -408,6 +409,60 @@ namespace MatPom.Studio.Editor
             var report = QueueValidation.Preflight(Require<CinematicRenderQueue>(path));
             report.Log();
             report.ThrowIfInvalid();
+        }
+
+        // A unique local receipt connects the two bounded Editor processes of Test.
+        static string AcceptanceReceiptPath()
+        {
+            var args = Environment.GetCommandLineArgs();
+            const string flag = "-studioWorkspaceReceipt";
+            int index = Array.IndexOf(args, flag);
+            if (index < 0 || index + 1 >= args.Length || Array.LastIndexOf(args, flag) != index ||
+                !Guid.TryParseExact(args[index + 1], "N", out var id))
+                throw new ArgumentException("Supply a unique workspace receipt ID.");
+            return Path.Combine("outputs", "workspace-" + id.ToString("N") + ".txt");
+        }
+
+        public static void PrepareWorkspaceForAcceptance()
+        {
+            string receipt = AcceptanceReceiptPath();
+            var workspace = Prepare(false);
+            using (var stream = new FileStream(receipt, FileMode.CreateNew, FileAccess.Write))
+            using (var writer = new StreamWriter(stream))
+                foreach (string entry in WorkspaceSnapshot(workspace)) writer.WriteLine(entry);
+            Debug.Log("Studio workspace acceptance receipt: " + receipt);
+        }
+
+        public static void VerifyWorkspaceReuse()
+        {
+            EnsureIdle();
+            var expected = File.ReadAllLines(AcceptanceReceiptPath());
+            var before = Existing();
+            ValidatePaths(before);
+            VerifyWorkspaceSnapshot(expected, before);
+            var after = Prepare(false);
+            VerifyWorkspaceSnapshot(expected, after);
+            VerifyWorkspace();
+            var verified = Existing();
+            ValidatePaths(verified);
+            VerifyWorkspaceSnapshot(expected, verified);
+            Debug.Log("Studio workspace reuse: PASS; identity, manifest, scene and both queues unchanged.");
+        }
+
+        public static void VerifyWorkspaceSnapshot(string[] expected, Workspace workspace)
+        {
+            if (!expected.SequenceEqual(WorkspaceSnapshot(workspace)))
+                throw new IOException("Workspace identity or files changed since the first preparation.");
+        }
+
+        public static string[] WorkspaceSnapshot(Workspace workspace)
+        {
+            var paths = new[] { Path.Combine(Path.GetDirectoryName(workspace.scene), "workspace.json"),
+                workspace.scene, workspace.previewQueue, workspace.filmQueue };
+            using (var sha = SHA256.Create())
+                return new[] { workspace.packageFingerprint }.Concat(paths.Select(path =>
+                    path + "|" + File.GetLastWriteTimeUtc(path).Ticks + "|" +
+                    Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(path))))).ToArray();
         }
 
         [MenuItem("Tools/Studio/Verify Workspace")]

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.SceneTemplate;
@@ -30,8 +31,7 @@ namespace MatPom.Studio.Editor
         {
             if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Finish or stop the queue before initializing.");
-            if (Application.unityVersion != "6000.7.0f1")
-                throw new InvalidOperationException("Unity 6000.7.0f1 is required; found " + Application.unityVersion);
+            VerifyEditorVersion(File.ReadAllText("ProjectSettings/ProjectVersion.txt"), Application.unityVersion);
             Folder(Root, "Settings");
             Folder(Root, "Scenes");
             Folder(Root, "Materials");
@@ -69,6 +69,19 @@ namespace MatPom.Studio.Editor
             AssetDatabase.SaveAssets();
             Verify();
             if (!Application.isBatchMode) Selection.activeObject = profiles;
+        }
+
+        // ProjectVersion.txt is the canonical Editor revision for all entrypoints.
+        public static void VerifyEditorVersion(string projectVersionText, string actualVersion)
+        {
+            const string key = "m_EditorVersion:";
+            var versions = projectVersionText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(line => line.StartsWith(key, StringComparison.Ordinal))
+                .Select(line => line.Substring(key.Length).Trim()).ToArray();
+            if (versions.Length != 1 || string.IsNullOrWhiteSpace(versions[0]))
+                throw new InvalidDataException("ProjectVersion.txt must specify exactly one m_EditorVersion.");
+            if (!string.Equals(versions[0], actualVersion, StringComparison.Ordinal))
+                throw new InvalidOperationException("Unity " + versions[0] + " is required; found " + actualVersion);
         }
 
         private static void Folder(string parent, string name)

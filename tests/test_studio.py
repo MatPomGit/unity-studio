@@ -95,6 +95,42 @@ class StudioTests(unittest.TestCase):
         self.assertIn('report.txt', code)
         self.assertIn('/Assets/GeneratedMaterials/Reference-*/', (ROOT / '.gitignore').read_text().splitlines())
 
+    def test_project_version_is_canonical_for_bootstrap(self):
+        code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
+        version = (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text().splitlines()[0].split(': ', 1)[1]
+        component = json.loads((ROOT / 'config/component.json').read_text())
+        self.assertIn('VerifyEditorVersion(File.ReadAllText("ProjectSettings/ProjectVersion.txt"), Application.unityVersion)', code)
+        self.assertNotRegex(code, r'Application\.unityVersion\s*[!=]=\s*"6000\.')
+        self.assertEqual('Unity ' + version, component['runtime'])
+
+    def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        code = (ROOT / 'Assets/Studio/Editor/StudioWorkspace.cs').read_text()
+        first = "StudioWorkspace.PrepareWorkspaceForAcceptance"
+        second = "StudioWorkspace.VerifyWorkspaceReuse"
+        self.assertLess(script.index(first), script.index(second))
+        for method in (first, second):
+            self.assertIn(method + "' $receiptArgument", script)
+        self.assertIn("workspace-$receiptId.txt", script)
+        self.assertIn("$acceptanceLockHash", script)
+        self.assertIn("UPM lockfile changed during workspace acceptance", script)
+        self.assertIn("File.ReadAllLines(AcceptanceReceiptPath())", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, before)", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, after)", code)
+        self.assertIn("VerifyWorkspaceSnapshot(expected, verified)", code)
+        self.assertLess(code.index("VerifyWorkspaceSnapshot(expected, before)"),
+                        code.index("var after = Prepare(false)"))
+        self.assertIn("expected.SequenceEqual(WorkspaceSnapshot(workspace))", code)
+
+    def test_editmode_requires_studio_and_library_assemblies(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        asmdef = json.loads((ROOT / 'Assets/Studio/Tests/EditMode/UnityStudio.Tests.EditMode.asmdef').read_text())
+        self.assertIn("$expectedAssemblies = @('" + asmdef['name'] + "')", script)
+        self.assertIn('$expectedAssemblies += "MatPom.$title.Editor.Tests"', script)
+        self.assertIn('foreach ($assembly in $expectedAssemblies)', script)
+        self.assertIn("$_.result -eq 'Passed' -and [int]$_.passed -gt 0", script)
+        self.assertIn('if ($matching.Count -eq 0) { throw', script)
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
