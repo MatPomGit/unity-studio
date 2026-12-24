@@ -331,6 +331,8 @@ namespace MatPom.Studio.Editor
                 camera.transform.LookAt(center + Vector3.up * 1.2f);
                 camera.fieldOfView = 42f;
                 camera.nearClipPlane = 0.1f;
+                camera.allowHDR = true;
+                camera.allowMSAA = true;
                 camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
                 var light = SceneComponents<Light>(scene).FirstOrDefault(l => l.type == LightType.Directional);
                 if (light) { light.intensity = 2f; light.shadows = LightShadows.Soft; RenderSettings.sun = light; }

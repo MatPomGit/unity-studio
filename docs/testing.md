@@ -19,3 +19,5 @@ Na świeżym klonie inicjalizacja zapisuje nienazwaną scenę w lokalnym ignorow
 Test zintegrowanego workspace: PrepareAll, powtórzenie bez nowego katalogu, Test (VerifyWorkspace i EditTests), RenderPreview, rzeczywiste 12 PNG i receipt, ponowienie kolejki oraz próbna kontrola uszkodzenia klatki. Film 4K osobno; test GPU i odbiór wizualny na Windows: NOT_RUN. Nie utożsamiać statycznego CI z kompilacją C#.
 
 ImportVisuals: odbiór obejmuje lokalną paletę, rzeczywiste PNG/JPEG, pominięcie niepoprawnych plików, kontrolę mipmap/kompresji, oryginałów i nowego workspace. Windows/GPU: NOT_RUN.
+
+Test czterech profili sprawdza realne zasoby URP postprocessingu, tryb renderera, HDR/LUT, MSAA, skalę oraz cienie. Nie jest testem wyglądu; po ConfigureProfiles porównaj Preview, Film i Photo na GPU.

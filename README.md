@@ -51,12 +51,14 @@ Szczegółowa procedura operacyjna: [docs/runbook.md](docs/runbook.md).
 
 ### Profile renderowania
 
-| Profil | Zastosowanie | Skala / MSAA | Cienie |
-| --- | --- | --- | --- |
-| `Draft` | płynne prototypowanie | 0,6 / 1 | 150 m |
-| `LookDev` | światło i materiały | 1 / 2 | 500 m |
-| `Film` | nagranie | 1 / 4 | 1500 m |
-| `Photo` | stopklatka | 1 / 8 | 2000 m |
+| Profil | Renderer | Skala / MSAA | HDR / LUT | Cienie (atlas, kaskady, zasięg) |
+| --- | --- | --- | --- | --- |
+| Draft | Forward | 0,6 / 1 | 32 bit / 32 | 1024, 1, 150 m |
+| LookDev | Forward+ | 1 / 2 | 32 bit / 32 | 2048, 2, 400 m |
+| Film | Forward+ | 1 / 4 | 64 bit / 64 | 4096, 4, 800 m |
+| Photo | Forward+ | 1 / 8 | 64 bit / 64 | 8192, 4, 1200 m |
+
+Wszystkie profile mają zasoby postprocessingu i HDR grading (ACES w scenie). Film/Photo renderują natywnie. Draft ogranicza koszt przez skalę, prostsze cienie i brak kopii głębi/koloru. Zastosuj ustawienia do istniejących profili poleceniem `studio.ps1 -Action ConfigureProfiles` przy zamkniętym Unity lub menu `Tools > Studio > Apply Recommended Profiles`. Operacja zmienia tylko wskazane właściwości czterech profili Studio; zwykłe Initialize zachowuje własne ustawienia. [Szczegóły](docs/runbook.md).
 
 ## Integracja bibliotek `lib-*`
 
