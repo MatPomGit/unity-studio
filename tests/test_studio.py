@@ -191,6 +191,17 @@ class StudioTests(unittest.TestCase):
         self.assertIn("$_.result -eq 'Passed' -and [int]$_.passed -gt 0", script)
         self.assertIn('if ($matching.Count -eq 0) { throw', script)
 
+    def test_imaging_editmode_assembly_matches_consumer_result(self):
+        script = (ROOT / 'studio.ps1').read_text()
+        # The Unity consumer XML names this assembly MatPom.Imaging.Tests.dll.
+        mapping = re.search(
+            r"if \(\$package -eq 'com\.matpom\.imaging'\) \{"
+            r"[^}]*\$expectedAssemblies \+= 'MatPom\.Imaging\.Tests'\s+continue\s+\}",
+            script,
+        )
+        self.assertIsNotNone(mapping)
+        self.assertLess(mapping.end(), script.index('$expectedAssemblies += "MatPom.$title.Editor.Tests"'))
+
     def test_windows_entrypoints(self):
         script = (ROOT / 'studio.ps1').read_text()
         code = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()

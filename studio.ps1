@@ -237,6 +237,11 @@ if ($Action -eq 'EditTests') {
     $suites = @($report.SelectNodes("//test-suite[@type='Assembly']"))
     $expectedAssemblies = @('UnityStudio.Tests.EditMode')
     foreach ($package in $manifest.testables) {
+        if ($package -eq 'com.matpom.imaging') {
+            # Imaging's test assembly intentionally does not use the .Editor.Tests suffix.
+            $expectedAssemblies += 'MatPom.Imaging.Tests'
+            continue
+        }
         $suffix = $package.Substring('com.matpom.'.Length)
         $title = (($suffix -split '[.-]' | ForEach-Object { $_.Substring(0,1).ToUpperInvariant() + $_.Substring(1) }) -join '')
         $expectedAssemblies += "MatPom.$title.Editor.Tests"
