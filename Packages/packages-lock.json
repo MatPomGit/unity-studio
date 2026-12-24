@@ -15,14 +15,14 @@
       "hash": "0358fad07d61aa9bbec6114eed905dc1e1b87837"
     },
     "com.matpom.cinematic": {
-      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#a0185ec674c0bfb9ffbd994f181feb9ef861702c",
+      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#72fba88cb3e836c13282292506bda6e15dc27ef2",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.recorder": "5.1.8",
         "com.unity.render-pipelines.universal": "17.7.0"
       },
-      "hash": "a0185ec674c0bfb9ffbd994f181feb9ef861702c"
+      "hash": "72fba88cb3e836c13282292506bda6e15dc27ef2"
     },
     "com.matpom.imaging": {
       "version": "https://github.com/MatPomGit/lib-imaging.git?path=/Packages/com.matpom.imaging#88b24c9e04deb21ddf1fe06a5edc5e9eadad4c9c",
@@ -52,14 +52,14 @@
       "hash": "9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db"
     },
     "com.matpom.vehicles": {
-      "version": "https://github.com/MatPomGit/lib-vehicles.git?path=/Packages/com.matpom.vehicles#9d816ae7b5db06b22840e576a0093fa3ded41c63",
+      "version": "https://github.com/MatPomGit/lib-vehicles.git?path=/Packages/com.matpom.vehicles#f01f48f085c25d7cdcd3d038a12a069a6e9e0065",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.modules.animation": "1.0.0",
         "com.unity.modules.physics": "1.0.0"
       },
-      "hash": "9d816ae7b5db06b22840e576a0093fa3ded41c63"
+      "hash": "f01f48f085c25d7cdcd3d038a12a069a6e9e0065"
     },
     "com.matpom.vfx": {
       "version": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
