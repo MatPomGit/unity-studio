@@ -2,13 +2,13 @@
   "dependencies": {
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.recorder": "5.1.8",
-    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#a0185ec674c0bfb9ffbd994f181feb9ef861702c",
+    "com.matpom.cinematic": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#72fba88cb3e836c13282292506bda6e15dc27ef2",
     "com.matpom.assets": "https://github.com/MatPomGit/lib-assets.git?path=/Packages/com.matpom.assets#4cab93ee2dfab9cf1e88a395de0d956f2dff4625",
     "com.matpom.landscape": "https://github.com/MatPomGit/lib-landscape.git?path=/Packages/com.matpom.landscape#97ab9189b7e930278f175f615db962558027e96b",
     "com.matpom.vfx": "https://github.com/MatPomGit/lib-vfx.git?path=/Packages/com.matpom.vfx#8ebb1040f3017d76a939fcd734bee1bb41ab9e43",
     "com.matpom.characters": "https://github.com/MatPomGit/lib-characters.git?path=/Packages/com.matpom.characters#0358fad07d61aa9bbec6114eed905dc1e1b87837",
     "com.matpom.materials": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db",
-    "com.matpom.vehicles": "https://github.com/MatPomGit/lib-vehicles.git?path=/Packages/com.matpom.vehicles#9d816ae7b5db06b22840e576a0093fa3ded41c63",
+    "com.matpom.vehicles": "https://github.com/MatPomGit/lib-vehicles.git?path=/Packages/com.matpom.vehicles#f01f48f085c25d7cdcd3d038a12a069a6e9e0065",
     "com.matpom.imaging": "https://github.com/MatPomGit/lib-imaging.git?path=/Packages/com.matpom.imaging#88b24c9e04deb21ddf1fe06a5edc5e9eadad4c9c"
   },
   "enableLockFile": true,
