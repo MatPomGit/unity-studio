@@ -12,6 +12,26 @@ namespace UnityStudio.Tests.EditMode
     public sealed class VehicleStudyTests
     {
         [Test]
+        public void MissingLocalOutputRootIsCreatedWithoutReplacingExistingFolder()
+        {
+            string folder = "Assets/VehicleRootTest-" + System.Guid.NewGuid().ToString("N");
+            try
+            {
+                Assert.IsFalse(AssetDatabase.IsValidFolder(folder));
+                StudioVehicleStudy.EnsureOutputRoot(folder);
+                Assert.IsTrue(AssetDatabase.IsValidFolder(folder));
+                string guid = AssetDatabase.AssetPathToGUID(folder);
+                Assert.IsNotEmpty(guid);
+                StudioVehicleStudy.EnsureOutputRoot(folder);
+                Assert.AreEqual(guid, AssetDatabase.AssetPathToGUID(folder));
+            }
+            finally
+            {
+                if (AssetDatabase.IsValidFolder(folder)) AssetDatabase.DeleteAsset(folder);
+            }
+        }
+
+        [Test]
         public void SeparateVehicleSceneHasAuthoredMotionAndFollowCamera()
         {
             string path = StudioVehicleStudy.Build();

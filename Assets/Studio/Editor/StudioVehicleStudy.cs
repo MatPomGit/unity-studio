@@ -24,6 +24,16 @@ namespace MatPom.Studio.Editor
             if (!Application.isBatchMode) Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
         }
 
+        // The output root is local and can be absent while a saved scene is open.
+        public static void EnsureOutputRoot(string folder)
+        {
+            if (AssetDatabase.IsValidFolder(folder)) return;
+            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
+            if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(parent, Path.GetFileName(folder))) ||
+                !AssetDatabase.IsValidFolder(folder))
+                throw new IOException("Cannot create local Vehicle Study output root.");
+        }
+
         public static string Build()
         {
             if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
@@ -31,6 +41,7 @@ namespace MatPom.Studio.Editor
             StudioBootstrap.Initialize();
             StudioBootstrap.EnsureAdditiveSceneContext(Application.isBatchMode);
             var original = SceneManager.GetActiveScene();
+            EnsureOutputRoot(StudioWorkspace.Root);
             string folder = StudioWorkspace.Root + "/VehicleStudy-" + Guid.NewGuid().ToString("N");
             if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(StudioWorkspace.Root, Path.GetFileName(folder))))
                 throw new IOException("Cannot create a separate Vehicle Study folder.");
