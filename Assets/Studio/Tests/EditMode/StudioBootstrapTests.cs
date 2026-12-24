@@ -3,11 +3,57 @@ using System.IO;
 using MatPom.Studio.Editor;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 
 namespace UnityStudio.Tests.EditMode
 {
     public sealed class StudioBootstrapTests
     {
+        [Test]
+        public void UntitledSceneIsPreservedBeforeAdditiveGeneration()
+        {
+            // Establish a saved context without discarding the test runner's original scenes.
+            StudioBootstrap.EnsureAdditiveSceneContext(Application.isBatchMode);
+            var original = SceneManager.GetActiveScene();
+            var unsaved = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene added = default;
+            string saved = null;
+            string stagingPath = AssetDatabase.GenerateUniqueAssetPath(StudioWorkspace.Root + "/BootstrapDemoTest.unity");
+            try
+            {
+                var marker = new GameObject("Acceptance marker");
+                if (marker.scene != unsaved) SceneManager.MoveGameObjectToScene(marker, unsaved);
+                EditorSceneManager.MarkSceneDirty(unsaved);
+                Assert.That(unsaved.path, Is.Empty);
+                Assert.Throws<InvalidOperationException>(() => StudioBootstrap.EnsureAdditiveSceneContext(false));
+                Assert.That(unsaved.path, Is.Empty);
+                Assert.That(unsaved.isDirty, Is.True);
+
+                StudioBootstrap.EnsureAdditiveSceneContext(true);
+                saved = unsaved.path;
+                Assert.That(saved, Does.StartWith(StudioWorkspace.Root + "/BootstrapContext"));
+                Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(saved), Is.Not.Null);
+                Assert.That(marker.scene, Is.EqualTo(unsaved));
+                Assert.That(unsaved.isDirty, Is.False);
+                Assert.That(SceneManager.GetSceneByPath(original.path).isLoaded, Is.True);
+                added = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                StudioBootstrap.ActivateNewAdditiveScene(ref added, stagingPath);
+                Assert.That(added.IsValid(), Is.True);
+                Assert.That(added.isLoaded, Is.True);
+                Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(added));
+            }
+            finally
+            {
+                if (added.IsValid() && added.isLoaded) EditorSceneManager.CloseScene(added, true);
+                if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original);
+                if (unsaved.IsValid() && unsaved.isLoaded) EditorSceneManager.CloseScene(unsaved, true);
+                if (!string.IsNullOrEmpty(saved)) AssetDatabase.DeleteAsset(saved);
+                if (File.Exists(stagingPath)) AssetDatabase.DeleteAsset(stagingPath);
+            }
+        }
+
         [Test]
         public void CurrentEditorMatchesProjectVersion()
         {

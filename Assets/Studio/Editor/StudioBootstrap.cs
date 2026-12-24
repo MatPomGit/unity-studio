@@ -32,6 +32,7 @@ namespace MatPom.Studio.Editor
             if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Finish or stop the queue before initializing.");
             VerifyEditorVersion(File.ReadAllText("ProjectSettings/ProjectVersion.txt"), Application.unityVersion);
+            EnsureAdditiveSceneContext(Application.isBatchMode);
             Folder(Root, "Settings");
             Folder(Root, "Scenes");
             Folder(Root, "Materials");
@@ -82,6 +83,31 @@ namespace MatPom.Studio.Editor
                 throw new InvalidDataException("ProjectVersion.txt must specify exactly one m_EditorVersion.");
             if (!string.Equals(versions[0], actualVersion, StringComparison.Ordinal))
                 throw new InvalidOperationException("Unity " + versions[0] + " is required; found " + actualVersion);
+        }
+
+        // Unity does not allow additive scene creation while an untitled scene is open.
+        // Preserve the initial scene in the ignored local workspace, never overwrite a user asset.
+        public static void EnsureAdditiveSceneContext(bool allowDirtyUntitled)
+        {
+            var untitled = Enumerable.Range(0, SceneManager.sceneCount)
+                .Select(SceneManager.GetSceneAt)
+                .Where(scene => scene.isLoaded && string.IsNullOrEmpty(scene.path)).ToArray();
+            if (untitled.Length == 0) return;
+            if (!allowDirtyUntitled && untitled.Any(scene => scene.isDirty))
+                throw new InvalidOperationException("Save your untitled scene before preparing the studio.");
+
+            const string folder = StudioWorkspace.Root;
+            const string path = folder + "/BootstrapContext.unity";
+            Folder("Assets", "GeneratedStudio");
+            if (!AssetDatabase.IsValidFolder(folder))
+                throw new IOException("Cannot create the local studio context folder.");
+            foreach (var scene in untitled)
+            {
+                string target = AssetDatabase.GenerateUniqueAssetPath(path);
+                if (!EditorSceneManager.SaveScene(scene, target))
+                    throw new IOException("Cannot preserve the untitled scene: " + target);
+                Debug.Log("Studio preserved untitled scene: " + target);
+            }
         }
 
         private static void Folder(string parent, string name)
@@ -198,13 +224,37 @@ namespace MatPom.Studio.Editor
             volume.sharedProfile = profile;
         }
 
+        public static bool TryActivateScene(Scene scene)
+        {
+            if (!scene.IsValid()) return false;
+            if (SceneManager.GetActiveScene() != scene && !SceneManager.SetActiveScene(scene)) return false;
+            return scene.isLoaded && SceneManager.GetActiveScene() == scene;
+        }
+
+        // Match the package builders: a newly-created additive scene may need to be
+        // saved and reopened before it can become active on a batch Editor.
+        public static void ActivateNewAdditiveScene(ref Scene scene, string stagingPath)
+        {
+            if (TryActivateScene(scene)) return;
+            if (!EditorSceneManager.SaveScene(scene, stagingPath))
+                throw new IOException("Cannot initialize the temporary demo scene.");
+            if (scene.IsValid() && !EditorSceneManager.CloseScene(scene, true))
+                throw new IOException("Cannot close the temporary demo scene.");
+            scene = EditorSceneManager.OpenScene(stagingPath, OpenSceneMode.Additive);
+            if (!TryActivateScene(scene))
+                throw new InvalidOperationException("Cannot activate saved demo scene: " + stagingPath);
+        }
+
         private static void CreateDemo()
         {
             var original = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Folder("Assets", "GeneratedStudio");
+            string stagingPath = AssetDatabase.GenerateUniqueAssetPath(StudioWorkspace.Root + "/BootstrapDemo.unity");
+            var scene = default(Scene);
             try
             {
-                if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate demo scene.");
+                scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                ActivateNewAdditiveScene(ref scene, stagingPath);
                 var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
                 ground.name = "Ground";
                 ground.transform.localScale = new Vector3(300f, 1f, 300f);
@@ -238,7 +288,13 @@ namespace MatPom.Studio.Editor
             finally
             {
                 try { if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original); }
-                finally { if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true); }
+                finally
+                {
+                    if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true);
+                    if (!SceneManager.GetSceneByPath(stagingPath).isLoaded && File.Exists(stagingPath) &&
+                        !AssetDatabase.DeleteAsset(stagingPath))
+                        Debug.LogWarning("Temporary demo scene retained: " + stagingPath);
+                }
             }
         }
 
@@ -267,7 +323,7 @@ namespace MatPom.Studio.Editor
                 throw new InvalidOperationException("Missing or incomplete authored animation clip.");
             var scene = SceneManager.GetSceneByPath(DemoPath);
             bool opened = !scene.isLoaded;
-            if (opened) scene = EditorSceneManager.OpenScene(DemoPath, OpenSceneMode.Additive);
+            if (opened) scene = EditorSceneManager.OpenPreviewScene(DemoPath);
             try
             {
                 var roots = scene.GetRootGameObjects();
@@ -277,7 +333,7 @@ namespace MatPom.Studio.Editor
                     cameras.Count(camera => camera.CompareTag("MainCamera") && camera.enabled) != 1)
                     throw new InvalidOperationException("Demo must have one MainCamera and one prepared director with Play On Awake disabled.");
             }
-            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+            finally { if (opened) EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         [MenuItem("Tools/Studio/Verify")]

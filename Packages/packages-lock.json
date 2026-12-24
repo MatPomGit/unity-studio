@@ -15,20 +15,23 @@
       "hash": "0358fad07d61aa9bbec6114eed905dc1e1b87837"
     },
     "com.matpom.cinematic": {
-      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#25986ead98b4815d6ca3940f6afbc20577688530",
+      "version": "https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#8493897204dde28470b72befee181d2246fb5b83",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.recorder": "5.1.8"
       },
-      "hash": "25986ead98b4815d6ca3940f6afbc20577688530"
+      "hash": "8493897204dde28470b72befee181d2246fb5b83"
     },
     "com.matpom.landscape": {
-      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#12dcefac63907cd0e6d6b1b694920495d29713bb",
+      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#97ab9189b7e930278f175f615db962558027e96b",
       "depth": 0,
       "source": "git",
-      "dependencies": {},
-      "hash": "12dcefac63907cd0e6d6b1b694920495d29713bb"
+      "dependencies": {
+        "com.unity.modules.terrain": "1.0.0",
+        "com.unity.modules.terrainphysics": "1.0.0"
+      },
+      "hash": "97ab9189b7e930278f175f615db962558027e96b"
     },
     "com.matpom.materials": {
       "version": "https://github.com/MatPomGit/lib-materials.git?path=/Packages/com.matpom.materials#9a6f19da28ab4caa4af5373b56a7a0dfc5b3b8db",
@@ -220,6 +223,27 @@
       "depth": 2,
       "source": "builtin",
       "dependencies": {}
+    },
+    "com.unity.modules.physics": {
+      "version": "1.0.0",
+      "depth": 2,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.terrain": {
+      "version": "1.0.0",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.terrainphysics": {
+      "version": "1.0.0",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.terrain": "1.0.0"
+      }
     }
   }
 }
