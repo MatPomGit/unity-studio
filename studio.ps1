@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Initialize','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
+    [ValidateSet('Check','Initialize','ConfigureProfiles','PrepareAll','NewWorkspace','Open','Test','EditTests','RenderPreview','RenderFilm','PrepareModels','PrepareCharacters','GenerateLandscape','GenerateVfx','GenerateMaterials','ImportVisuals','Encode')][string]$Action = 'Open',
     [string]$UnityEditorPath = $env:UNITY_EDITOR_PATH,
     [string]$ReceiptPath,
     [string]$FFmpegPath,
@@ -254,6 +254,11 @@ if ($Action -eq 'EditTests') {
 }
 if ($Action -eq 'Initialize') {
     Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.Initialize'
+}
+if ($Action -eq 'ConfigureProfiles') {
+    Invoke-EditorJob 'MatPom.Studio.Editor.StudioBootstrap.ApplyRecommendedProfiles'
+    Invoke-UpmValidation -RequireLock
+    return
 }
 if ($Action -eq 'RenderPreview' -or $Action -eq 'RenderFilm') {
     $method = 'MatPom.Studio.Editor.StudioWorkspace.' + $Action

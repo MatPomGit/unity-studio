@@ -29,7 +29,7 @@ class UpmValidationTests(unittest.TestCase):
         self.catalog = {"schema_version": 1, "libraries": {}}
         for suffix in ("assets", "landscape", "materials", "vfx", "characters", "cinematic"):
             name = "com.matpom." + suffix
-            repo = "lib-landskape" if suffix == "landscape" else "lib-" + suffix
+            repo = "lib-" + suffix
             self.catalog["libraries"][name] = {"repository": repo, "required": True}
             self.manifest["dependencies"][name] = (
                 f"https://github.com/MatPomGit/{repo}.git?path=/Packages/{name}#{self.sha}")

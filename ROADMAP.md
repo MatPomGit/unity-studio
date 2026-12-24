@@ -68,7 +68,7 @@ Przejście do kolejnej wersji dopiero po zaliczeniu przypisanych kryteriów; nie
 | [lib-cinematic](https://github.com/MatPomGit/lib-cinematic/blob/main/ROADMAP.md) | P0: profile, Timeline, Recorder, kontrola i wznawianie |
 | [lib-assets](https://github.com/MatPomGit/lib-assets/blob/main/ROADMAP.md) | P1: bezpieczne przygotowanie modeli i prefabów |
 | [lib-materials](https://github.com/MatPomGit/lib-materials/blob/main/ROADMAP.md) | P1: palety URP Lit, tekstury i kontrola praw |
-| [lib-landskape](https://github.com/MatPomGit/lib-landskape/blob/main/ROADMAP.md) | P2: fikcyjne krajobrazy, dekoracje i roślinność |
+| [lib-landscape](https://github.com/MatPomGit/lib-landscape/blob/main/ROADMAP.md) | P2: fikcyjne krajobrazy, dekoracje i roślinność |
 | [lib-characters](https://github.com/MatPomGit/lib-characters/blob/main/ROADMAP.md) | P2: katalog, neutralne klipy i retargeting |
 | [lib-vfx](https://github.com/MatPomGit/lib-vfx/blob/main/ROADMAP.md) | P2: pasywne efekty artystyczne i jakość obrazu |
 

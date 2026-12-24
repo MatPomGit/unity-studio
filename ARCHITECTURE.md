@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | `lib-cinematic` | Mechanizm profili i nagrań | profile / Recorder | `renders/`, `outputs/` |
 | `lib-assets` | `ModelIntake` i ogólny import modeli | `PrepareModels` | `Assets/PreparedModels/` |
-| `lib-landskape` | Fikcyjne krajobrazy dekoracyjne i zapis scen | `GenerateLandscape` | sceny lokalne *(zweryfikuj pisownię pakietu)* |
+| `lib-landscape` | Fikcyjne krajobrazy dekoracyjne i zapis scen | `GenerateLandscape` | sceny lokalne |
 | `lib-vfx` | Niezależne prefaby efektów i scena pokazowa | `GenerateVfx` | przypięty commit pakietu |
 | `lib-characters` | Kwalifikacja humanoidalnych Avatarów i klipów | `PrepareCharacters` | niezależnie od `lib-assets` |
 | `lib-materials` | Wspólne dekoracyjne materiały URP Lit (bez parametrów fizycznych) | `GenerateMaterials`, `ImportVisuals` | paleta materiałów |

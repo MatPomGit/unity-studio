@@ -4,6 +4,8 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 
 ## Unreleased
 
+* Cztery profile URP z jawnym postprocessingiem, HDR i jakością cieni. Akcja ConfigureProfiles aktualizuje istniejące profile na żądanie bez ponownego generowania scen.
+
 * Pierwszy start zapisuje nienazwany kontekst sceny w lokalnym obszarze roboczym przed generowaniem addytywnym. Nie nadpisuje scen użytkownika. Przy problemie aktywacji zapisuje i otwiera ponownie tymczasową scenę.
 
 * Weryfikacja wersji Unity na podstawie ProjectVersion.txt zamiast dawnego 6000.7.0f1. Test porównuje dowód workspace między procesami, sprawdza lockfile oraz wymaga testów Studio i sześciu bibliotek.
@@ -32,7 +34,7 @@ Wszystkie istotne zmiany użytkowe w repozytorium `MatPomGit/unity-studio`.
 ### Dodano
 * Wspólny generator `workspace` i panel `Workspace` (zachowanie lokalnych wyników bez nadpisywania).
 * Przykładową scenę `GardenStudy`, paletę, prefab dekoracyjny, manekin z klipem, krajobraz, efekty oraz kolejki podgląd/film/zdjęcie.
-* Integrację bibliotek `lib-*` i odpowiadające akcje: `PrepareModels`, `GenerateLandscape` *(zweryfikuj nazwę `lib-landskape`)*, `GenerateVfx`, `PrepareCharacters` oraz `GenerateMaterials`.
+* Integrację bibliotek `lib-*` i odpowiadające akcje: `PrepareModels`, `GenerateLandscape`, `GenerateVfx`, `PrepareCharacters` oraz `GenerateMaterials`.
 * Projekt Unity 6.7 LTS z URP, przypiętą bibliotekę `lib-cinematic`, generator profili i sceny, neutralną animację kamery oraz skrypt Windows.
 
 ### Zmieniono

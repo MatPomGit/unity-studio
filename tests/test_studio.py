@@ -19,7 +19,7 @@ class StudioTests(unittest.TestCase):
         self.assertRegex(manifest['com.matpom.cinematic'], r'^https://github\.com/MatPomGit/lib-cinematic\.git\?path=/Packages/com\.matpom\.cinematic#[0-9a-f]{40}$')
 
         self.assertRegex(manifest['com.matpom.assets'], r'^https://github\.com/MatPomGit/lib-assets\.git\?path=/Packages/com\.matpom\.assets#[0-9a-f]{40}$')
-        self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landskape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
+        self.assertRegex(manifest['com.matpom.landscape'], r'^https://github\.com/MatPomGit/lib-landscape\.git\?path=/Packages/com\.matpom\.landscape#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.vfx'], r'^https://github\.com/MatPomGit/lib-vfx\.git\?path=/Packages/com\.matpom\.vfx#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.characters'], r'^https://github\.com/MatPomGit/lib-characters\.git\?path=/Packages/com\.matpom\.characters#[0-9a-f]{40}$')
         self.assertRegex(manifest['com.matpom.materials'], r'^https://github\.com/MatPomGit/lib-materials\.git\?path=/Packages/com\.matpom\.materials#[0-9a-f]{40}$')
@@ -124,6 +124,19 @@ class StudioTests(unittest.TestCase):
         self.assertIn('scene.isLoaded && SceneManager.GetActiveScene() == scene', code)
         self.assertIn('StudioBootstrap.TryActivateScene(scene)', workspace)
         self.assertIn('/Assets/GeneratedStudio/', (ROOT / '.gitignore').read_text())
+
+    def test_recommended_profiles_are_applied_explicitly(self):
+        bootstrap = (ROOT / 'Assets/Studio/Editor/StudioBootstrap.cs').read_text()
+        script = (ROOT / 'studio.ps1').read_text()
+        self.assertIn('ConfigureProfiles', script)
+        self.assertIn('StudioBootstrap.ApplyRecommendedProfiles', script)
+        init = bootstrap.split('public static void Initialize()', 1)[1].split('public static void VerifyEditorVersion', 1)[0]
+        self.assertIn('if (profiles == null)', init)
+        self.assertNotIn('ApplyRecommendedProfiles()', init)
+        self.assertIn('renderer.postProcessData = postProcess;', bootstrap)
+        self.assertIn('RenderingMode.ForwardPlus', bootstrap)
+        self.assertIn('Default renderer differs from Studio profile', bootstrap)
+        self.assertIn('if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)', bootstrap)
 
     def test_workspace_acceptance_repeats_prepare_and_checks_lock(self):
         script = (ROOT / 'studio.ps1').read_text()

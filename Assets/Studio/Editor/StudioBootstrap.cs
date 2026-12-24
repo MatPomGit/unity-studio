@@ -42,10 +42,10 @@ namespace MatPom.Studio.Editor
             if (profiles == null)
             {
                 profiles = ScriptableObject.CreateInstance<CinematicProfiles>();
-                profiles.draft = Pipeline("Draft", 0.6f, 1, 150f, false);
-                profiles.lookDev = Pipeline("LookDev", 1f, 2, 500f, true);
-                profiles.film = Pipeline("Film", 1f, 4, 1500f, true);
-                profiles.photo = Pipeline("Photo", 1f, 8, 2000f, true);
+                profiles.draft = Pipeline("Draft");
+                profiles.lookDev = Pipeline("LookDev");
+                profiles.film = Pipeline("Film");
+                profiles.photo = Pipeline("Photo");
                 AssetDatabase.CreateAsset(profiles, ProfilePath);
                 GraphicsSettings.defaultRenderPipeline = profiles.draft;
                 QualitySettings.renderPipeline = profiles.draft;
@@ -115,7 +115,9 @@ namespace MatPom.Studio.Editor
             if (!AssetDatabase.IsValidFolder(parent + "/" + name)) AssetDatabase.CreateFolder(parent, name);
         }
 
-        private static UniversalRenderPipelineAsset Pipeline(string name, float scale, int samples, float shadows, bool hdr)
+        private const string PostProcessPath = "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
+
+        private static UniversalRenderPipelineAsset Pipeline(string name)
         {
             string path = Settings + "/" + name + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -128,14 +130,111 @@ namespace MatPom.Studio.Editor
                 AssetDatabase.CreateAsset(renderer, rendererPath);
             }
             var pipeline = UniversalRenderPipelineAsset.Create(renderer);
-            pipeline.renderScale = scale;
-            pipeline.msaaSampleCount = samples;
-            pipeline.shadowDistance = shadows;
-            pipeline.supportsHDR = hdr;
-            pipeline.supportsCameraDepthTexture = hdr;
-            pipeline.supportsCameraOpaqueTexture = hdr;
+            ApplyProfile(name, pipeline, renderer);
             AssetDatabase.CreateAsset(pipeline, path);
             return pipeline;
+        }
+
+        // Serialized URP 17.7 Inspector properties without public setters.
+        // Fail explicitly if a future package changes the schema.
+        private static SerializedProperty RequiredProperty(SerializedObject target, string name)
+        {
+            return target.FindProperty(name) ??
+                throw new InvalidOperationException("Missing URP 17.7 setting: " + name);
+        }
+
+        private static void SetEnum(SerializedObject target, string name, string value)
+        {
+            var property = RequiredProperty(target, name);
+            int index = Array.IndexOf(property.enumNames, value);
+            if (index < 0) throw new InvalidOperationException("Unsupported URP setting: " + name + "=" + value);
+            property.enumValueIndex = index;
+        }
+
+        public static void ApplyProfile(string name, UniversalRenderPipelineAsset pipeline, UniversalRendererData renderer)
+        {
+            (float scale, int samples, float distance, int cascades, int atlas, int additionalAtlas, int lut) settings = name switch
+            {
+                "Draft" => (0.6f, 1, 150f, 1, 1024, 1024, 32),
+                "LookDev" => (1f, 2, 400f, 2, 2048, 2048, 32),
+                "Film" => (1f, 4, 800f, 4, 4096, 4096, 64),
+                "Photo" => (1f, 8, 1200f, 4, 8192, 4096, 64),
+                _ => throw new ArgumentOutOfRangeException(nameof(name))
+            };
+            bool draft = name == "Draft";
+            bool final = name == "Film" || name == "Photo";
+            var postProcess = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessPath);
+            if (postProcess == null) throw new InvalidOperationException("URP post-processing resources are missing: " + PostProcessPath);
+
+            var serialized = new SerializedObject(pipeline);
+            SetEnum(serialized, "m_ScalingMode", draft ? "Upscaling" : "None");
+            SetEnum(serialized, "m_HDRColorBufferPrecision", final ? "_64Bits" : "_32Bits");
+            SetEnum(serialized, "m_ColorGradingMode", "HighDynamicRange");
+            SetEnum(serialized, "m_MainLightShadowmapResolution", "_" + settings.atlas);
+            SetEnum(serialized, "m_AdditionalLightsShadowmapResolution", "_" + settings.additionalAtlas);
+            SetEnum(serialized, "m_SoftShadowQuality", final ? "High" : "Medium");
+            SetEnum(serialized, "m_MainLightRenderingMode", "PerPixel");
+            SetEnum(serialized, "m_AdditionalLightsRenderingMode", "PerPixel");
+            RequiredProperty(serialized, "m_ShadowCascadeCount").intValue = settings.cascades;
+            RequiredProperty(serialized, "m_MainLightShadowsSupported").boolValue = true;
+            RequiredProperty(serialized, "m_AdditionalLightShadowsSupported").boolValue = !draft;
+            RequiredProperty(serialized, "m_SoftShadowsSupported").boolValue = !draft;
+            RequiredProperty(serialized, "m_ColorGradingLutSize").intValue = settings.lut;
+            RequiredProperty(serialized, "m_ReflectionProbeBlending").boolValue = !draft;
+            RequiredProperty(serialized, "m_ReflectionProbeBoxProjection").boolValue = !draft;
+            RequiredProperty(serialized, "m_UseAdaptivePerformance").boolValue = false;
+            RequiredProperty(serialized, "m_UseSRPBatcher").boolValue = true;
+            serialized.ApplyModifiedProperties();
+
+            pipeline.renderScale = settings.scale;
+            pipeline.msaaSampleCount = settings.samples;
+            pipeline.shadowDistance = settings.distance;
+            // Keep ACES and exposure consistent even in the lower-resolution preview.
+            pipeline.supportsHDR = true;
+            pipeline.supportsCameraDepthTexture = !draft;
+            pipeline.supportsCameraOpaqueTexture = !draft;
+            renderer.renderingMode = draft ? RenderingMode.Forward : RenderingMode.ForwardPlus;
+            renderer.tileOnlyMode = false;
+            renderer.postProcessData = postProcess;
+            renderer.SetDirty();
+            EditorUtility.SetDirty(renderer);
+            EditorUtility.SetDirty(pipeline);
+        }
+
+        [MenuItem("Tools/Studio/Apply Recommended Profiles")]
+        public static void ApplyRecommendedProfiles()
+        {
+            if (QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Finish or stop recording before applying profiles.");
+            VerifyEditorVersion(File.ReadAllText("ProjectSettings/ProjectVersion.txt"), Application.unityVersion);
+            var profiles = AssetDatabase.LoadAssetAtPath<CinematicProfiles>(ProfilePath);
+            if (profiles == null) { Initialize(); return; }
+
+            var names = new[] { "Draft", "LookDev", "Film", "Photo" };
+            var assets = new[] { profiles.draft, profiles.lookDev, profiles.film, profiles.photo };
+            var renderers = new UniversalRendererData[names.Length];
+            // Validate ownership and renderer links before modifying any asset.
+            for (int i = 0; i < names.Length; i++)
+            {
+                var asset = assets[i] as UniversalRenderPipelineAsset;
+                string path = Settings + "/" + names[i];
+                renderers[i] = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path + "Renderer.asset");
+                if (asset == null || AssetDatabase.GetAssetPath(asset) != path + ".asset" || renderers[i] == null)
+                    throw new InvalidOperationException("Expected Studio-owned assets for " + names[i]);
+                var serialized = new SerializedObject(asset);
+                var list = RequiredProperty(serialized, "m_RendererDataList");
+                int index = RequiredProperty(serialized, "m_DefaultRendererIndex").intValue;
+                if (index < 0 || index >= list.arraySize || list.GetArrayElementAtIndex(index).objectReferenceValue != renderers[i])
+                    throw new InvalidOperationException("Default renderer differs from Studio profile: " + names[i]);
+            }
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (!Application.isBatchMode)
+                    Undo.RecordObjects(new UnityEngine.Object[] { assets[i], renderers[i] }, "Apply Studio profile");
+                ApplyProfile(names[i], (UniversalRenderPipelineAsset)assets[i], renderers[i]);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("Studio recommended profiles applied. Scenes and renderer features unchanged.");
         }
 
         private static Material Surface(string name, Color color, float metallic, float smoothness)
@@ -279,6 +378,8 @@ namespace MatPom.Studio.Editor
                 camera.farClipPlane = 8000f;
                 camera.transform.position = new Vector3(0f, 5f, 12f);
                 camera.transform.LookAt(new Vector3(0f, 1f, 0f));
+                camera.allowHDR = true;
+                camera.allowMSAA = true;
                 camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
                 CreateCameraShot(camera);
                 CreateLook();

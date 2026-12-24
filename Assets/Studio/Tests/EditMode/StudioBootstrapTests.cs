@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering.Universal;
 
 namespace UnityStudio.Tests.EditMode
 {
@@ -51,6 +52,50 @@ namespace UnityStudio.Tests.EditMode
                 if (unsaved.IsValid() && unsaved.isLoaded) EditorSceneManager.CloseScene(unsaved, true);
                 if (!string.IsNullOrEmpty(saved)) AssetDatabase.DeleteAsset(saved);
                 if (File.Exists(stagingPath)) AssetDatabase.DeleteAsset(stagingPath);
+            }
+        }
+
+        [TestCase("Draft", 0.6f, 1, 150f, 1, "_1024", "_32Bits", 32, RenderingMode.Forward)]
+        [TestCase("LookDev", 1f, 2, 400f, 2, "_2048", "_32Bits", 32, RenderingMode.ForwardPlus)]
+        [TestCase("Film", 1f, 4, 800f, 4, "_4096", "_64Bits", 64, RenderingMode.ForwardPlus)]
+        [TestCase("Photo", 1f, 8, 1200f, 4, "_8192", "_64Bits", 64, RenderingMode.ForwardPlus)]
+        public void RecommendedProfilesUseExplicitRendererAndHdr(string name, float scale, int samples,
+            float distance, int cascades, string atlas, string precision, int lut, RenderingMode mode)
+        {
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            var pipeline = UniversalRenderPipelineAsset.Create(renderer);
+            try
+            {
+                StudioBootstrap.ApplyProfile(name, pipeline, renderer);
+                Assert.That(pipeline.renderScale, Is.EqualTo(scale).Within(0.001f));
+                Assert.That(pipeline.msaaSampleCount, Is.EqualTo(samples));
+                Assert.That(pipeline.shadowDistance, Is.EqualTo(distance));
+                Assert.That(pipeline.supportsHDR, Is.True);
+                Assert.That(pipeline.supportsCameraDepthTexture, Is.EqualTo(name != "Draft"));
+                Assert.That(renderer.renderingMode, Is.EqualTo(mode));
+                Assert.That(renderer.tileOnlyMode, Is.False);
+                Assert.That(renderer.postProcessData, Is.Not.Null);
+                Assert.That(renderer.postProcessData, Is.SameAs(AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                    "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset")));
+                var serialized = new SerializedObject(pipeline);
+                Assert.That(serialized.FindProperty("m_ShadowCascadeCount").intValue, Is.EqualTo(cascades));
+                Assert.That(serialized.FindProperty("m_ColorGradingLutSize").intValue, Is.EqualTo(lut));
+                Assert.That(serialized.FindProperty("m_SoftShadowsSupported").boolValue, Is.EqualTo(name != "Draft"));
+                Assert.That(serialized.FindProperty("m_AdditionalLightShadowsSupported").boolValue, Is.EqualTo(name != "Draft"));
+                Assert.That(serialized.FindProperty("m_UseAdaptivePerformance").boolValue, Is.False);
+                var shadow = serialized.FindProperty("m_MainLightShadowmapResolution");
+                Assert.That(shadow.enumNames[shadow.enumValueIndex], Is.EqualTo(atlas));
+                var hdr = serialized.FindProperty("m_HDRColorBufferPrecision");
+                Assert.That(hdr.enumNames[hdr.enumValueIndex], Is.EqualTo(precision));
+                var grading = serialized.FindProperty("m_ColorGradingMode");
+                Assert.That(grading.enumNames[grading.enumValueIndex], Is.EqualTo("HighDynamicRange"));
+                var scaling = serialized.FindProperty("m_ScalingMode");
+                Assert.That(scaling.enumNames[scaling.enumValueIndex], Is.EqualTo(name == "Draft" ? "Upscaling" : "None"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(pipeline);
+                UnityEngine.Object.DestroyImmediate(renderer);
             }
         }
 

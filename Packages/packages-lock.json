@@ -24,7 +24,7 @@
       "hash": "8493897204dde28470b72befee181d2246fb5b83"
     },
     "com.matpom.landscape": {
-      "version": "https://github.com/MatPomGit/lib-landskape.git?path=/Packages/com.matpom.landscape#97ab9189b7e930278f175f615db962558027e96b",
+      "version": "https://github.com/MatPomGit/lib-landscape.git?path=/Packages/com.matpom.landscape#97ab9189b7e930278f175f615db962558027e96b",
       "depth": 0,
       "source": "git",
       "dependencies": {

@@ -10,6 +10,10 @@
 
 Film MP4: `studio.ps1 -Action Encode -ReceiptPath <ścieżka-do-receipt.json>` korzysta z lokalnego FFmpeg (PATH lub `-FFmpegPath`), sprawdza dowód integralności i nie nadpisuje plików. Jest to kodowanie bez dźwięku H.264; sekwencja PNG pozostaje materiałem źródłowym.
 
+## Ustawienia grafiki
+
+`ConfigureProfiles` (lub menu Apply Recommended Profiles) ustawia postprocessing URP, HDR, Forward/Forward+, wygładzanie, kaskady, atlas cieni i LUT wg tabeli w README. Wygenerowane sceny używają HDR i MSAA z Pipeline Asset. Nie włączaj równocześnie TAA i MSAA. Nie skaluj automatycznie rozdzielczości Film/Photo. Zachowaj Render Graph, Terrain Shaders, Exposure, Inverse Squared i Reflection Probe Rotation; opcjonalne Bicubic Lightmap Sampling ma sens po wypieczeniu lightmap. Nie włączaj globalnego VRS ani kosztownych dodatkowych efektów bez pomiarów. Dla ręcznego malowania terenu użyj Add/Enable TerrainCollider w Inspectorze; nie jest wymagany do nagrywania. Odbiór ustawień na RTX 4080 i 4K pozostaje osobny. [URP asset](https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset).
+
 ## Dodatkowe techniki URP (nie są automatycznie skonfigurowane)
 
 1. `Tools > Studio > Film Renderer Settings` lub `Photo Renderer Settings` otwiera odpowiedni Universal Renderer. Dodaj Screen Space Ambient Occlusion (jeśli w danej wersji dostępne, wybierz GTAO), Screen Space Reflection. Dostosuj Volume Override SSR. Nie dodawaj ich do Draft.
